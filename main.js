@@ -17,12 +17,13 @@ document.documentElement.classList.add('js');
     var fxCards = gsap.utils.toArray('.fx-card');
     var fxSec = document.querySelector('.work-exp');
     if (!fxCards.length || !fxSec) return;
-    if (reduceMotion) { gsap.set(fxCards, { opacity: 1, y: 0 }); return; }
+    if (reduceMotion) { gsap.set(fxCards, { y: 0 }); return; }
     // 文字区 sticky 贴顶固定，素材在其上继续上移叠入。
-    // scrub 绑定整个 200vh section：sticky 周期内素材由下方升到文字区并继续上移。
+    // 纯位移、无渐显：素材初始在视口下方由 overflow 隐藏，滚到末尾上移量收小，
+    // 避免视频与个人照在末段叠得过多。
     gsap.fromTo(fxCards,
-      { y: function () { return window.innerHeight * 0.55; }, opacity: 0 },
-      { y: -window.innerHeight * 0.18, opacity: 1, ease: 'none', stagger: 0.05,
+      { y: function () { return window.innerHeight * 0.55; } },
+      { y: -window.innerHeight * 0.08, ease: 'none', stagger: 0.05,
         scrollTrigger: { trigger: fxSec, start: 'top top', end: 'bottom bottom', scrub: 0.7,
           invalidateOnRefresh: true } }
     );
@@ -397,61 +398,23 @@ document.documentElement.classList.add('js');
           toggleActions: 'none play none reset' } });
   })();
 
-  // works — 参考 sophiaamoruso：底视频铺满，斜卡片逐个「滑入→停留→向上滑出」，标题随首个卡片滑出而上移消失
+  // works — 四张卡片固定在其文档位置（见 CSS .role-grid 长容器），像普通页面一样
+  // 随滚动按顺序自然出现/滑出，不再由 GSAP 驱动位移。仅标题保留「下滑上移消失」。
   (function () {
     var sec = document.querySelector('.works');
-    var stage = document.querySelector('.works-stage');
-    var cards = gsap.utils.toArray('.role--stack');
     var head = document.querySelector('.works-headline');
-    if (!sec || !stage || !cards.length) return;
+    if (!sec) return;
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      gsap.set('.role--stack .wipe-mask', { scaleX: 0 });
-      gsap.set('.role--stack video', { scale: 1 });
-      gsap.set(cards, { opacity: 1, yPercent: 0 });
+      if (head) gsap.set(head, { y: 0, opacity: 1 });
       return;
     }
-
-    // 每张卡片初始：藏在其目标位置下方，带自身旋转角（无擦入遮罩、无缩放，整体出现）
-    cards.forEach(function (card) {
-      var rot = getComputedStyle(card).getPropertyValue('--rot').trim() || '0deg';
-      gsap.set(card, { rotation: rot, yPercent: 135, opacity: 0, transformOrigin: 'center center' });
-    });
-    gsap.set('.role--stack .wipe-mask', { scaleX: 0 });  // 遮罩常开（不遮挡），直接整卡出现
-    gsap.set('.role--stack video', { scale: 1 });
-
-    // 四张卡片分两组：每组两张先错开滑入（左-右），第二个一到位就「锁定相对位置」同时整体上滑，
-    // 且这一组上滑必须早于下一组出现——不能等第三张全现后才移第一二张。
-    var tl = gsap.timeline({
-      scrollTrigger: { trigger: sec, start: 'top top', end: 'bottom bottom', scrub: 0.7,
-        invalidateOnRefresh: true }
-    });
-    var gap = 0.85, step = 0.4, inDur = 0.7, outDur = 0.75, groupGap = 1.35;
-    // 每组：g=0 → 卡片1/2；g=1 → 卡片3/4
-    [0, 2].forEach(function (start, g) {
-      var pair = [cards[start], cards[start + 1]].filter(Boolean);
-      var groupAt = gap + g * groupGap;
-      pair.forEach(function (card, j) {
-        var at = groupAt + j * step;
-        // 出现：瞬间显示（不淡入）+ 从下方滑入到位，无擦入遮罩、无缩放
-        tl.set(card, { opacity: 1 }, at);
-        tl.to(card, { yPercent: 0, ease: 'power2.out', duration: inDur }, at);
-      });
-      // 第二张滑入开始时刻(groupAt+step) + inDur = 第二张全现；紧接其后立刻整组上滑。
-      // 下一组在 groupAt+groupGap 才开始出现，晚于本组上滑起点，确保「第二个出来就移，不等第三个」。
-      var slideOutAt = groupAt + step + inDur + 0.05;
-      pair.forEach(function (card) {
-        // 消失：纯位移上滑出视口，划出后瞬间隐藏（不淡出）
-        tl.to(card, { yPercent: -150, ease: 'power2.in', duration: outDur }, slideOutAt);
-        tl.set(card, { opacity: 0 }, slideOutAt + outDur);
-      });
-    });
-
-    // 标题：必须与卡片共用同一条 timeline（同时间基准）。
-    // 若另起独立 timeline，scrub 会把它自己的 short duration 重新映射到整个滚动区间，
-    // 导致标题在中段仍可见。合并后按绝对时间：从 0 上移，第一个卡片全现(gap+inDur)时精确归零。
+    // end 用视口百分比而非默认 end，避免短 duration 被 scrub 重新映射到整个 works 区间。
+    // 第一张卡片在 works 滚动约 40vh 后开始进入视口，此时标题已上移消失。
     if (head) {
-      tl.to(head, { y: -200, opacity: 0, ease: 'power1.in', duration: gap + inDur }, 0);
+      gsap.to(head, { y: -200, opacity: 0, ease: 'none',
+        scrollTrigger: { trigger: sec, start: 'top top', end: '+=45%',
+          scrub: 0.6, invalidateOnRefresh: true } });
     }
   })();
 
