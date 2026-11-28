@@ -13,22 +13,48 @@ document.documentElement.classList.add('js');
   });
 
   // work experience — FOUNDERS 版式：三张素材随滚动整体上移，叠压到大字上
+  // 跳变根因：ScrollTrigger.refresh 会重算 start/end 并把 scrub 动画进度重新映射，
+  // 字体/图片延迟加载触发 refresh 时素材会"先出现→突然消失→再逐个出现"。
+  // 修复：这里改用原生 scroll 监听直接按 section 的滚动进度计算位移，
+  // 完全不依赖 ScrollTrigger，refresh 再也影响不到素材。
   (function () {
-    var fxCards = gsap.utils.toArray('.fx-card');
+    var fxCards = [].slice.call(document.querySelectorAll('.fx-card'));
     var fxSec = document.querySelector('.work-exp');
     if (!fxCards.length || !fxSec) return;
-    if (reduceMotion) { gsap.set(fxCards, { y: 0 }); return; }
-    // 文字区 sticky 贴顶固定，素材在其上继续上移叠入。
-    // 纯位移、无渐显：素材初始在视口下方由 overflow 隐藏，滚到末尾上移量收小，
-    // 避免视频与个人照在末段叠得过多。
-    // 横屏高度小：缩小初始位移、取消错峰、加大 scrub 平滑度，避免滑动时素材跳变。
-    var fxLandscape = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
-    gsap.fromTo(fxCards,
-      { y: function () { return window.innerHeight * (fxLandscape ? 0.35 : 0.55); } },
-      { y: -window.innerHeight * 0.08, ease: 'none', stagger: fxLandscape ? 0 : 0.05,
-        scrollTrigger: { trigger: fxSec, start: 'top top', end: 'bottom bottom',
-          scrub: fxLandscape ? 1.2 : 0.7, invalidateOnRefresh: true } }
-    );
+    if (reduceMotion) {
+      fxCards.forEach(function (c) {
+        var rot = getComputedStyle(c).getPropertyValue('--rot').trim() || '0deg';
+        c.style.transform = 'rotate(' + rot + ') translateY(0px)';
+      });
+      return;
+    }
+
+    function progress() {
+      var top = fxSec.getBoundingClientRect().top;
+      var h = fxSec.offsetHeight - window.innerHeight;
+      if (h <= 0) return 0;
+      var p = -top / h;
+      return p < 0 ? 0 : p > 1 ? 1 : p;
+    }
+    function update() {
+      var p = progress();
+      var landscape = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
+      var startY = window.innerHeight * (landscape ? 0.35 : 0.55);
+      var endY = -window.innerHeight * 0.08;
+      var stagger = landscape ? 0 : 0.05;
+      fxCards.forEach(function (c, i) {
+        // 每张卡错峰：进度按 i*stagger 延迟，但整体共享同一 p，refresh 不影响。
+        var d = i * stagger;
+        var lp = (p - d) / (1 - d);
+        lp = lp < 0 ? 0 : lp > 1 ? 1 : lp;
+        var y = startY + (endY - startY) * lp;
+        var rot = getComputedStyle(c).getPropertyValue('--rot').trim() || '0deg';
+        c.style.transform = 'rotate(' + rot + ') translateY(' + y.toFixed(2) + 'px)';
+      });
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
   })();
 
   // hero — 大标题随下滑精确飞到 nav 的 ACTOR·DANCER 上方（brand-name 位置）
