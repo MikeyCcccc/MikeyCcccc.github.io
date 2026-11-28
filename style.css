@@ -437,10 +437,10 @@ a:active{opacity:.7}
   /* works 斜卡片：竖屏四张彼此错开叠放，避开顶部标题 */
   .works{height:360vh}
   .role--stack{width:min(78vw,330px)}
-  .role--stack:nth-child(1){top:34%;left:6%;--rot:-9deg}
-  .role--stack:nth-child(2){top:46%;right:5%;--rot:8deg}
-  .role--stack:nth-child(3){top:26%;left:10%;--rot:-6deg}
-  .role--stack:nth-child(4){top:58%;right:16%;--rot:11deg}
+  .role--stack:nth-child(1){top:24%;left:6%;--rot:-9deg}
+  .role--stack:nth-child(2){top:54%;right:5%;--rot:8deg}
+  .role--stack:nth-child(3){top:28%;left:10%;--rot:-6deg}
+  .role--stack:nth-child(4){top:62%;right:16%;--rot:11deg}
   /* 街舞：窄屏 textPath 贴边被裁切，改用上下两条滚动文字 */
   .dance-orbit{display:none}
   .dance-orbit-mobile{display:block;overflow:hidden;white-space:nowrap;background:var(--mint);
