@@ -134,7 +134,7 @@ a:active{opacity:.7}
 .theater{background:var(--white);height:380vh;position:relative;z-index:2}
 .theater-grid{position:sticky;top:0;height:100svh;display:grid;
   grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);gap:clamp(1.5rem,4vw,4rem);
-  align-items:stretch;padding-top:calc(var(--nav-h) + 3vh);padding-bottom:4vh}
+  align-items:stretch;padding-top:calc(var(--nav-h) + 3vh);padding-bottom:0}
 .theater-copy{display:flex;flex-direction:column;justify-content:center;min-width:0}
 .theater-top{display:flex;justify-content:space-between;max-width:34rem;
   font-size:1.25rem;letter-spacing:.28em;font-weight:700;text-transform:uppercase}
@@ -237,19 +237,19 @@ a:active{opacity:.7}
 /* 6 WORK EXPERIENCE — 参考 sophiaamoruso FOUNDERS 版式（淡蓝底 + 超大字 + 斜叠卡片） */
 /* 文字区 sticky 贴顶：滚到顶部后三行文字固定，继续下滑只滑动素材 */
 .work-exp{position:relative;background:#e8eef6;color:#14161c;isolation:isolate;height:200vh}
-.work-exp-stage{position:sticky;top:0;height:100svh;overflow:hidden;padding:calc(var(--nav-h) + 4vh) var(--pad) 4vh}
+.work-exp-stage{position:sticky;top:0;height:100svh;overflow:hidden;padding:calc(var(--nav-h) + 2vh) var(--pad) 2vh}
 .work-exp-inner{position:relative;z-index:1;max-width:var(--maxw);height:100%;margin:0 auto;
   display:flex;flex-direction:column;justify-content:center}
 .fx-head{position:relative;z-index:5;flex:none}
 /* 顶部小字：左「曾经」/「担任」居于整行正中；与标题拉开明显行距 */
 .fx-kicker{position:relative;display:flex;align-items:baseline;font-family:var(--sans);
-  font-size:clamp(1rem,2vw,1.6rem);font-weight:700;letter-spacing:.06em;margin-bottom:1.6rem}
+  font-size:clamp(1rem,2vw,1.6rem);font-weight:700;letter-spacing:.06em;margin-bottom:1rem}
 .fx-k-left{position:absolute;left:0}
 .fx-k-mid{position:absolute;left:50%;transform:translateX(-50%)}
 /* 超大主标题：「腾讯」置左、「产品经理」贴右，两端对齐撑满整行 */
 .fx-title{display:flex;justify-content:space-between;align-items:baseline;width:100%;
   font-family:var(--sans);font-weight:800;white-space:nowrap;line-height:1.02;
-  letter-spacing:-.03em;margin:0;color:#14161c;font-size:clamp(2.4rem,10vw,9rem)}
+  letter-spacing:-.03em;margin:0;color:#14161c;font-size:clamp(2.4rem,8vw,7rem)}
 .fx-t-left,.fx-t-headright{display:inline-block}
 /* 主标题下方：PCG营收小组靠右 */
 .fx-tail{display:flex;align-items:baseline;margin-top:1rem}
@@ -262,12 +262,12 @@ a:active{opacity:.7}
 .fx-card img,.fx-card video{display:block;width:100%;height:100%;object-fit:cover;background:transparent}
 /* 三张素材交错分行：左上横屏视频 / 右中工牌照 / 左下个人照；后出现者压在上层 */
 /* 左上：横屏视频（最先出现，最下层） */
-.fx-card--video{width:48%;left:0;top:3%;aspect-ratio:16/10;--rot:-6deg;z-index:3}
+.fx-card--video{width:42%;left:0;top:1%;aspect-ratio:16/10;--rot:-6deg;z-index:3}
 /* 右中：工牌照（竖图，原图人像侧躺，图片自身顺时针旋转 90° 正立） */
-.fx-card--badge{width:26%;right:2%;top:32%;aspect-ratio:4/5;--rot:7deg;z-index:4}
+.fx-card--badge{width:24%;right:2%;top:26%;aspect-ratio:4/5;--rot:7deg;z-index:4}
 .fx-card--badge img{transform:rotate(90deg) scale(1.25)}
-/* 左下：个人照（竖图，最后出现，最上层） */
-.fx-card--photo{width:26%;left:5%;bottom:0;aspect-ratio:4/5;--rot:-5deg;z-index:5}
+/* 左下：个人照（竖图，放在视频下一行；最后出现，最上层） */
+.fx-card--photo{width:22%;left:5%;bottom:0;aspect-ratio:4/5;--rot:-5deg;z-index:5}
 .js .fx-card{opacity:0}
 @media(max-width:860px){
   .fx-card--video{width:74%;left:0;top:2%;--rot:-5deg}
