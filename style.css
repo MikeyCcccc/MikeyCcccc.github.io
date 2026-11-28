@@ -269,7 +269,9 @@ a:active{opacity:.7}
 /* 主标题下方：PCG营收小组靠右 */
 .fx-tail{display:flex;align-items:baseline;margin-top:1rem}
 .fx-t-right{font-family:var(--sans);font-size:clamp(1rem,2vw,1.6rem);font-weight:700;
-  letter-spacing:.06em;margin-left:auto}
+  letter-spacing:.06em;margin-left:auto;display:flex;align-items:center;gap:.5em}
+/* QQ 黄钻图标：大小跟该行文字保持一致 */
+.fx-diamond{width:1em;height:1em;flex:none;display:block}
 /* 三张无白底素材：视频左上 / 工牌照右 / 第三张左下；滚动时上移叠在文字上 */
 .fx-stack{position:relative;z-index:6;flex:1;min-height:0;margin-top:1rem}
 .fx-card{position:absolute;margin:0;box-sizing:border-box;will-change:transform;
@@ -280,9 +282,9 @@ a:active{opacity:.7}
    即使滚到末尾整体上滑也不会互相遮挡（两卡相对位置固定） */
 .fx-card--video{width:31%;left:0;top:10%;aspect-ratio:16/10;--rot:-6deg;z-index:3}
 /* 右中：工牌照（竖图，原图人像侧躺，图片自身顺时针旋转 90° 正立） */
-.fx-card--badge{width:30%;right:8%;top:24%;aspect-ratio:4/5;--rot:7deg;z-index:4}
-/* 新工牌照人像已正立、透明底，无需再旋转 90°，也不要任何底色 */
-.fx-card--badge img{transform:none;background:transparent}
+.fx-card--badge{width:34%;right:7%;top:22%;aspect-ratio:760/894;--rot:7deg;z-index:4}
+/* 新工牌照人像已正立、透明底，无需再旋转 90°；contain 保证左上角完整不被裁 */
+.fx-card--badge img{transform:none;background:transparent;object-fit:contain}
 .fx-card--badge{background:transparent}
 /* 左下：个人照（竖图，放在视频下一行；最后出现，最上层） */
 .fx-card--photo{width:16%;left:5%;bottom:-3%;aspect-ratio:4/5;--rot:-5deg;z-index:5}
@@ -292,7 +294,7 @@ a:active{opacity:.7}
 .js .fx-card{transform:rotate(var(--rot,0deg)) translateY(12vh)}
 @media(max-width:860px){
   .fx-card--video{width:74%;left:0;top:2%;--rot:-5deg}
-  .fx-card--badge{width:48%;right:4%;top:36%;--rot:7deg}
+  .fx-card--badge{width:54%;right:2%;top:34%;--rot:7deg}
   .fx-card--photo{width:46%;left:2%;bottom:0;--rot:-5deg}
 }
 
@@ -576,6 +578,10 @@ a:active{opacity:.7}
   .theater-signature text{font-family:'Dancing Script Local','Dancing Script',cursive;font-weight:700}
   /* 竖屏产品经理素材：初始就基本摆到位，仅需小范围上滑，不留大片空白 */
   .js .fx-card{transform:rotate(var(--rot,0deg)) translateY(8vh)}
+  /* 竖屏缩短产品经理页滚动区，让 footer「让我们一起做点什么」紧接素材上滑出现，
+     不再留一大段静止空白 */
+  .work-exp{height:125vh}
+  .footer{margin-top:-32vh;position:relative;z-index:5}
 }
 
 /* 横屏手机解锁桌面级布局（矮屏 landscape，避开普通桌面） */
@@ -621,7 +627,7 @@ a:active{opacity:.7}
   .fx-stack{flex:none;height:52vh;margin-top:.4rem}
   /* 视频完整铺在上方且层级最高；工牌照右侧；人像照下沉到视频下层，不遮挡视频 */
   .fx-card--video{width:40%;left:0;top:0;aspect-ratio:16/9;z-index:8}
-  .fx-card--badge{width:22%;right:6%;top:8%;aspect-ratio:4/5;z-index:6}
+  .fx-card--badge{width:26%;right:4%;top:6%;aspect-ratio:760/894;z-index:6}
   /* 人像照放大、顺时针倾向另一边；移到视频右侧填补空白，水平仍与视频错开 */
   .fx-card--photo{width:22%;left:41%;bottom:-2%;aspect-ratio:4/5;--rot:8deg;z-index:5}
   /* 作品斜卡片：横屏高度有限，缩小并贴近中部 */
