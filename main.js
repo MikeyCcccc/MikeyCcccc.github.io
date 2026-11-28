@@ -39,7 +39,11 @@ document.documentElement.classList.add('js');
     function update() {
       var p = progress();
       var landscape = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
-      var startY = window.innerHeight * (landscape ? 0.35 : 0.55);
+      var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
+      // 竖屏初始就基本摆到位（截图反馈：上方空白太多），上滑范围收小；
+      // 桌面/横屏保留原有较大位移。
+      var startRatio = landscape ? 0.35 : portrait ? 0.10 : 0.55;
+      var startY = window.innerHeight * startRatio;
       var endY = -window.innerHeight * 0.08;
       var stagger = landscape ? 0 : 0.05;
       fxCards.forEach(function (c, i) {

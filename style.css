@@ -281,13 +281,14 @@ a:active{opacity:.7}
 .fx-card--video{width:31%;left:0;top:10%;aspect-ratio:16/10;--rot:-6deg;z-index:3}
 /* 右中：工牌照（竖图，原图人像侧躺，图片自身顺时针旋转 90° 正立） */
 .fx-card--badge{width:24%;right:2%;top:26%;aspect-ratio:4/5;--rot:7deg;z-index:4}
-.fx-card--badge img{transform:rotate(90deg) scale(1.25)}
+/* 新工牌照人像已正立，无需再旋转 90° */
+.fx-card--badge img{transform:none}
 /* 左下：个人照（竖图，放在视频下一行；最后出现，最上层） */
 .fx-card--photo{width:16%;left:5%;bottom:-3%;aspect-ratio:4/5;--rot:-5deg;z-index:5}
 /* 素材不做渐显。关键：JS 初始化前先用 CSS 把素材藏在视口下方，
    避免脚本/字体加载慢时素材先以最终位置闪现、随后被 GSAP 拉回起点
    造成"先出现→突然消失→再逐个出现"的跳变。GSAP 接管后会覆盖 translateY 但保留 rotate。 */
-.js .fx-card{transform:rotate(var(--rot,0deg)) translateY(55vh)}
+.js .fx-card{transform:rotate(var(--rot,0deg)) translateY(12vh)}
 @media(max-width:860px){
   .fx-card--video{width:74%;left:0;top:2%;--rot:-5deg}
   .fx-card--badge{width:42%;right:1%;top:38%;--rot:7deg}
@@ -564,14 +565,16 @@ a:active{opacity:.7}
   .edu-repeat--left{transform:none;margin-top:0}
   .edu-repeat--right{transform:translateY(8.5rem);margin-top:0}
   .edu-photo{grid-column:2;grid-row:1;width:100%;align-self:center}
-  /* 舞台与镜头：竖屏第一张更早出现，第三四张略下移 */
-  .role-grid{height:250vh}
-  .role--stack:nth-child(1){top:12vh}
-  .role--stack:nth-child(2){top:58vh}
-  .role--stack:nth-child(3){top:118vh}
-  .role--stack:nth-child(4){top:165vh}
+  /* 舞台与镜头：竖屏四张间隔调近且完全一致（每张相隔 40vh） */
+  .role-grid{height:210vh}
+  .role--stack:nth-child(1){top:14vh}
+  .role--stack:nth-child(2){top:54vh}
+  .role--stack:nth-child(3){top:94vh}
+  .role--stack:nth-child(4){top:134vh}
   /* 竖屏签名用流畅手写体（桌面保持粗笔刷体） */
   .theater-signature text{font-family:'Dancing Script Local','Dancing Script',cursive;font-weight:700}
+  /* 竖屏产品经理素材：初始就基本摆到位，仅需小范围上滑，不留大片空白 */
+  .js .fx-card{transform:rotate(var(--rot,0deg)) translateY(10vh)}
 }
 
 /* 横屏手机解锁桌面级布局（矮屏 landscape，避开普通桌面） */
@@ -616,10 +619,10 @@ a:active{opacity:.7}
   .fx-t-right{font-size:14px}
   .fx-stack{flex:none;height:52vh;margin-top:.4rem}
   /* 视频完整铺在上方且层级最高；工牌照右侧；人像照下沉到视频下层，不遮挡视频 */
-  .fx-card--video{width:42%;left:0;top:0;aspect-ratio:16/9;z-index:8}
-  .fx-card--badge{width:14%;right:4%;top:8%;aspect-ratio:4/5;z-index:6}
-  /* 人像照移到视频右侧并下沉，水平完全错开，不再被视频盖住 */
-  .fx-card--photo{width:13%;left:44%;bottom:-2%;aspect-ratio:4/5;z-index:5}
+  .fx-card--video{width:40%;left:0;top:0;aspect-ratio:16/9;z-index:8}
+  .fx-card--badge{width:17%;right:4%;top:8%;aspect-ratio:4/5;z-index:6}
+  /* 人像照放大并移到视频右侧居中，填补右侧空白，水平仍与视频错开 */
+  .fx-card--photo{width:22%;left:41%;bottom:-2%;aspect-ratio:4/5;z-index:5}
   /* 作品斜卡片：横屏高度有限，缩小并贴近中部 */
   .role--stack{width:clamp(240px,40vw,380px);padding:.6rem}
   .works-headline{top:44%}
