@@ -33,18 +33,20 @@ document.documentElement.classList.add('js');
       var top = fxSec.getBoundingClientRect().top;
       var h = fxSec.offsetHeight - window.innerHeight;
       if (h <= 0) return 0;
-      var p = -top / h;
+      // 动画在前 55% 滚动区间内走完，避免"滑半天只动一点点"
+      var p = -top / (h * 0.55);
       return p < 0 ? 0 : p > 1 ? 1 : p;
     }
     function update() {
       var p = progress();
       var landscape = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
       var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
-      // 竖屏初始就基本摆到位（截图反馈：上方空白太多），上滑范围收小；
+      // 竖屏初始就基本摆到位（上方空白少），但上滑幅度加大让位移明显；
       // 桌面/横屏保留原有较大位移。
       var startRatio = landscape ? 0.35 : portrait ? 0.10 : 0.55;
       var startY = window.innerHeight * startRatio;
-      var endY = -window.innerHeight * 0.08;
+      var endRatio = portrait ? -0.35 : -0.08;
+      var endY = window.innerHeight * endRatio;
       var stagger = landscape ? 0 : 0.05;
       fxCards.forEach(function (c, i) {
         // 每张卡错峰：进度按 i*stagger 延迟，但整体共享同一 p，refresh 不影响。
