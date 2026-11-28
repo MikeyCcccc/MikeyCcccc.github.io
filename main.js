@@ -412,7 +412,8 @@ document.documentElement.classList.add('js');
     // end 用视口百分比而非默认 end，避免短 duration 被 scrub 重新映射到整个 works 区间。
     // 第一张卡片在 works 滚动约 40vh 后开始进入视口，此时标题已上移消失。
     if (head) {
-      gsap.to(head, { y: -200, opacity: 0, ease: 'none',
+      // 只向页面顶部位移（不渐隐）：移出 sticky 舞台后被 overflow 裁掉
+      gsap.to(head, { y: function () { return -window.innerHeight * 0.75; }, opacity: 1, ease: 'none',
         scrollTrigger: { trigger: sec, start: 'top top', end: '+=45%',
           scrub: 0.6, invalidateOnRefresh: true } });
     }
