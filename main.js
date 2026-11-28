@@ -21,11 +21,13 @@ document.documentElement.classList.add('js');
     // 文字区 sticky 贴顶固定，素材在其上继续上移叠入。
     // 纯位移、无渐显：素材初始在视口下方由 overflow 隐藏，滚到末尾上移量收小，
     // 避免视频与个人照在末段叠得过多。
+    // 横屏高度小：缩小初始位移、取消错峰、加大 scrub 平滑度，避免滑动时素材跳变。
+    var fxLandscape = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
     gsap.fromTo(fxCards,
-      { y: function () { return window.innerHeight * 0.55; } },
-      { y: -window.innerHeight * 0.08, ease: 'none', stagger: 0.05,
-        scrollTrigger: { trigger: fxSec, start: 'top top', end: 'bottom bottom', scrub: 0.7,
-          invalidateOnRefresh: true } }
+      { y: function () { return window.innerHeight * (fxLandscape ? 0.35 : 0.55); } },
+      { y: -window.innerHeight * 0.08, ease: 'none', stagger: fxLandscape ? 0 : 0.05,
+        scrollTrigger: { trigger: fxSec, start: 'top top', end: 'bottom bottom',
+          scrub: fxLandscape ? 1.2 : 0.7, invalidateOnRefresh: true } }
     );
   })();
 
@@ -414,7 +416,7 @@ document.documentElement.classList.add('js');
     if (head) {
       // 只向页面顶部位移（不渐隐）：移出 sticky 舞台后被 overflow 裁掉
       gsap.to(head, { y: function () { return -window.innerHeight * 0.75; }, opacity: 1, ease: 'none',
-        scrollTrigger: { trigger: sec, start: 'top top', end: '+=45%',
+        scrollTrigger: { trigger: sec, start: 'top top', end: '+=120%',
           scrub: 0.6, invalidateOnRefresh: true } });
     }
   })();
