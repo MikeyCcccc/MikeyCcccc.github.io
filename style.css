@@ -579,7 +579,8 @@ a:active{opacity:.7}
   /* 教育标题固定交给 CSS sticky：滚到固定点时不会向下跳，只是停住等下方素材顶上来。
      舞台提到上层，让 2018 / 照片 / 优秀毕业生仍压在标题之上。 */
   .edu{overflow:visible}
-  .edu-head{position:sticky;top:calc(var(--nav-h) + 26vh);z-index:2;background:var(--black);padding-bottom:.4rem}
+  /* 三行标题一开始就固定在页面最上方（导航条下方），不再往下滚；之后由 2018 顶着上移 */
+  .edu-head{position:sticky;top:calc(var(--nav-h) + 6px);z-index:2;background:var(--black);padding-bottom:.4rem}
   .edu-stage{position:relative;z-index:5}
   /* 教育：竖屏下 2018 / 优秀毕业生 竖排在图片左右两侧各一列 */
   .edu-stage{

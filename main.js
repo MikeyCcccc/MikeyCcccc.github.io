@@ -587,7 +587,9 @@ document.documentElement.classList.add('js');
       }
       active = true;
       var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64;
-      var wantTop = portraitPhone ? navH + Math.round(window.innerHeight * 0.26)
+      // 用户要求：竖屏三行标题一开始就固定在页面最上方（导航条下方），
+      // 之后由左右两列顶着上移。横屏仍沿用 nav 下方 12vh。
+      var wantTop = portraitPhone ? navH + 6
                                   : navH + Math.round(window.innerHeight * 0.12);
       var cs = getComputedStyle(head);
       var cssTop = cs.position === 'sticky' ? (parseFloat(cs.top) || 0) : wantTop;
@@ -600,12 +602,23 @@ document.documentElement.classList.add('js');
       // 就改用 JS fixed 兜底，按当前位置冻结，绝不把它往下推。
       // stickyEndTop 是视口坐标，比较滚动位置时要换成绝对滚动阈值。
       var stickyEndScroll = innerBottomAbs - headH - wantTop;
-      if (!fixed && naturalDocTop < wantTop - 1 && window.scrollY < stickyEndScroll + 50) {
+      var pinStartScroll = headAbs - wantTop;
+      if (portraitPhone) {
+        // 竖屏不再依赖浏览器 sticky：到达固定点就强制 JS fixed，保证三行标题
+        // 从一开始就停在页面最上方，绝不随滚动往下走。fast scroll 跳过固定点时，
+        // 用当前位置和 wantTop 的较小值，只会更靠上，不会把标题往下推。
+        if (!fixed && window.scrollY >= pinStartScroll && window.scrollY < stickyEndScroll + 50) {
+          var rect = head.getBoundingClientRect();
+          var untransformedTop = rect.top - transformY(head);
+          activateFixed(Math.min(Math.max(untransformedTop, 0), wantTop), rect);
+        }
+      } else if (!fixed && naturalDocTop < wantTop - 1 && window.scrollY < stickyEndScroll + 50) {
+        // 横屏 sticky 若失效同样兜底。
         var rect = head.getBoundingClientRect();
         var untransformedTop = rect.top - transformY(head);
         if (untransformedTop < wantTop - 2) activateFixed(Math.max(untransformedTop, 0), rect);
       }
-      if (fixed && window.scrollY <= headAbs - wantTop) restoreFixed();
+      if (fixed && window.scrollY <= pinStartScroll) restoreFixed();
       if (fixed && window.scrollY > stickyEndScroll + 200) restoreFixed();
 
       var baseTop = fixed ? fixedTop : cssTop;
