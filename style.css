@@ -613,7 +613,20 @@ a:active{opacity:.7}
   /* 竖屏缩短产品经理页滚动区，让 footer「让我们一起做点什么」紧接素材上滑出现，
      不再留一大段静止空白 */
   .work-exp{height:145vh}
-  .footer{margin-top:-32vh;position:relative;z-index:5}
+  /* footer 用一次性静态负 margin 贴上产品经理页尾段：
+     - 文档高度全程恒定 → 滚到底不会与 scroll clamp 形成正反馈抖动；
+     - footer 底始终是文档末端 → 滚到底正好贴视口底，不留黑色长条；
+     - 负值按视口高度成比例，不依赖加载时的滚动位置，任何入口结果一致。 */
+  .footer{margin-top:-75vh;position:relative;z-index:5}
+}
+
+/* 矮竖屏（如 360×780）：footer 内容比视口还高时，滚到底标题会被固定导航压住。
+   收紧竖向留白，让「让我们一起做点什么」完整落在 nav 下方，同时仍无底部空条。 */
+@media(max-width:860px) and (orientation:portrait) and (max-height:820px){
+  .footer{padding-top:2.5rem;padding-bottom:2rem}
+  .footer h2{margin-bottom:1.2rem}
+  .footer-collab-row{margin-top:1.5rem}
+  .footer-bottom{margin-top:2rem;padding-top:1rem}
 }
 
 /* 横屏手机解锁桌面级布局（矮屏 landscape，避开普通桌面） */

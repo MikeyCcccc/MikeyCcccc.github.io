@@ -50,16 +50,10 @@ document.documentElement.classList.add('js');
       var p = -top / (h * span);
       return p < 0 ? 0 : p;
     }
-    var footerPull = 0;
-    // footer 当前带 translateY(-footerPull)，测静态间距时要把位移加回去。
-    // 用已记录的 footerPull 反推；margin-bottom 不改变 footer 自身文档坐标，
-    // 且 footer 与 fxTail 的相对间距与滚动位置无关，因此这里的测量是静态稳定的。
-    function footerWantUp(footer, fxTail) {
-      var fTop = footer.getBoundingClientRect().top + footerPull;
-      var gap = fTop - fxTail.getBoundingClientRect().bottom;
-      var lineGap = parseFloat(getComputedStyle(fxTail).fontSize) * 0.6;
-      return Math.max(0, gap - lineGap);
-    }
+    // footer 竖屏改用 CSS 一次性静态负 margin（-75vh）贴住产品经理页尾段：
+    // 文档高度恒定 → 滚到底不与 scroll clamp 形成正反馈抖动；
+    // footer 底始终是文档末端 → 滚到底正好贴视口底，不留黑色长条。
+    // 滚动过程中不再写 footer 的任何样式；纯 CSS 值也不依赖加载时的滚动位置。
     // 桌面：第三张素材顶到「产品经理」行后，footer 才跟着上顶，直到顶到 PCG 行；
     // 追平后「我还曾是 / 腾讯产品经理 / PCG营收小组」三行才与 footer 一起上移。
     // 测距时把上一帧自身的 transform 加回去，避免位移被重复计入造成跳变。
@@ -142,33 +136,7 @@ document.documentElement.classList.add('js');
       // 竖屏：footer「让我们一起做点什么」随产品经理页进度加速上叠，
       // 顶部最终追到 PCG营收小组那行下方约一行处，消除中间的静止空白。
       if (portrait) {
-        var footer = document.querySelector('.footer');
-        var fxTail = document.querySelector('.fx-tail');
-        if (footer && fxTail) {
-          var wantUp = footerWantUp(footer, fxTail);
-          // footer 用 transform 上叠、不改变文档流，滚到底会露出 body 背景。
-          // 竖屏下 body 背景已设为 --black（见 style.css），露出的黑色与 footer 连成一体，
-          // 不留白。此处不再改 margin/padding，避免反复改高度把滚动位置 clamp 住。
-          // 等三张照片基本离场后才跟随上顶：section 增高+span 拉长后，
-          // 第三张照片到 p≈1.7 才移出视口，过早触发会把还没看全的照片顶走。
-          var footFactor = Math.max(0, Math.min(1, (p - 1.7) / 0.6));
-          var pull = footFactor * wantUp;
-          footerPull = pull;
-          // 抖动根因与修法：
-          // 之前用动态 margin-top 上叠，它一边产生位移、一边改变文档高度。滚到底时
-          // scrollY 被 clamp 到新 max → progress() 重算 p 变小 → pull 回落 → margin 复原
-          // → 文档又变长 → scrollY 又能到底，两状态反复横跳 = 原地抖动。
-          // 修法：位移交给 transform（完全不影响文档高度）；文档高度用 margin-bottom 缩短，
-          // 它不改变 footer 自身位置，wantUp 是静态几何量不随 scrollY 变，故无反馈环。
-          // 滚到底时 pull == wantUp，footer 视觉底边正好贴视口底，不留空白。
-          // 只用 transform 上叠：它不改变文档高度，滚到底时 scrollY 稳定、不会 clamp 振荡。
-          // 上叠后 footer 视觉底上方移 pull，文档末端会露出 pull 高度的背景；
-          // 竖屏 html/body 背景已设为 --black（见 style.css），这段与 footer 黑底连成一体，
-          // 不会出现白/空条。绝不再用 margin-top/bottom 动态缩短文档 —— 那会改变
-          // document.scrollHeight，scrollY 被 clamp 后 progress() 重算又改 pull，形成正反馈抖动。
-          footer.style.transform = 'translateY(' + (-pull).toFixed(2) + 'px)';
-          footer.style.removeProperty('margin-bottom');
-        }
+        // 竖屏 footer 完全交给 CSS 静态负 margin，滚动中不碰它的任何样式。
       } else if (desktop) {
         var dFooter = document.querySelector('.footer');
         var dHead = document.querySelector('.fx-head');
@@ -178,13 +146,11 @@ document.documentElement.classList.add('js');
           desktopFlow(dFooter, dHead, dTitle, dTail, fxCards[2]);
         }
         if (dFooter) { dFooter.style.removeProperty('margin-bottom'); dFooter.style.removeProperty('margin-top'); }
-        footerPull = 0;
       } else {
         var f = document.querySelector('.footer');
         var h = document.querySelector('.fx-head');
         if (f) { f.style.removeProperty('transform'); f.style.removeProperty('margin-bottom'); f.style.removeProperty('margin-top'); }
         if (h) h.style.removeProperty('transform');
-        footerPull = 0;
         deskPull = 0;
         deskHeadY = 0;
       }
