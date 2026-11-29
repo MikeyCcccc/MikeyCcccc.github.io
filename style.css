@@ -615,6 +615,8 @@ a:active{opacity:.7}
   .theater-mid{margin:1.2rem 0}
   /* 放大到滚动行刚好贴底：32vh=15vw 在 844×390 约 124px */
   .theater-big{font-size:min(32vh,15vw)}
+  /* 横屏不再让签名破到下一页视频上，收回剧场白底内 */
+  .theater-signature{top:80%}
   .theater-visual{min-height:0}
   /* 杂志墙：恢复四列三行 */
   .media-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,clamp(90px,20vh,150px));
@@ -655,8 +657,9 @@ a:active{opacity:.7}
   .works-headline{top:44%}
   .works-hero-title{font-size:clamp(2.2rem,7vh,4.4rem)}
   .works-kicker{font-size:clamp(.9rem,2.6vh,1.4rem)}
-  /* 教育：恢复三栏 */
-  .edu{padding-top:4rem}
+  /* 教育：恢复三栏；三行标题贴顶固定，等下方照片/竖排素材滑过后再一起上滑离场 */
+  .edu{padding-top:4rem;padding-bottom:190vh;overflow:visible}
+  .edu-head{position:sticky;top:calc(var(--nav-h) + .5vh);z-index:5;background:var(--black);padding-bottom:.4rem}
   .edu-headline{font-size:clamp(1.8rem,6vh,3.4rem)}
   .edu-stage{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);
     min-height:88vh;margin-top:1.5rem}

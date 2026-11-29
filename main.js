@@ -456,7 +456,8 @@ document.documentElement.classList.add('js');
     });
   });
 
-  // magazine wall — 参考站 stagger-fade：进入视口底部即触发，从上到下一个个出现
+  // magazine wall — 原生滚动判断，避免 ScrollTrigger 测量异常导致渐显过晚。
+  // 竖屏：网格顶部距视口底部还有约 30% 视口高时就开始逐个渐显；桌面 / 横屏维持原触发点。
   (function () {
     var grid = document.querySelector('.media-grid');
     var cells = gsap.utils.toArray('.media-grid .gcell--title');
@@ -465,12 +466,29 @@ document.documentElement.classList.add('js');
       var ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
       return (ra.top - rb.top) || (ra.left - rb.left);
     });
-    gsap.fromTo(cells,
-      { y: '2rem', opacity: 0 },
-      { y: '0rem', opacity: 1, duration: 0.5, ease: 'power1.out',
-        stagger: { amount: 0.5 },
-        scrollTrigger: { trigger: grid, start: 'top bottom', end: 'top 50%',
-          toggleActions: 'none play none reset' } });
+    var shown = false;
+    function portraitNow() {
+      return window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
+    }
+    function triggerAt() {
+      return window.innerHeight * (portraitNow() ? 1.3 : 1);
+    }
+    gsap.set(cells, { y: '2rem', opacity: 0 });
+    function update() {
+      var top = grid.getBoundingClientRect().top;
+      var at = triggerAt();
+      if (!shown && top <= at) {
+        shown = true;
+        gsap.to(cells, { y: '0rem', opacity: 1, duration: 0.5, ease: 'power1.out',
+          stagger: { amount: 0.5 } });
+      } else if (shown && top > at + window.innerHeight * 0.1) {
+        shown = false;
+        gsap.set(cells, { y: '2rem', opacity: 0 });
+      }
+    }
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update, { passive: true });
+    update();
   })();
 
   // works — 四张卡片固定在其文档位置（见 CSS .role-grid 长容器），像普通页面一样
@@ -558,10 +576,9 @@ document.documentElement.classList.add('js');
       mid.style.removeProperty('margin-left');
       mid.style.removeProperty('width');
       [].slice.call(mid.querySelectorAll('.theater-big')).forEach(function (el) { el.style.removeProperty('font-size'); });
-      // 竖屏：把四字整行右缘对齐到「300,000+」的墨迹右缘，间隔由 space-between 自动拉开
-      var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
+      // 竖屏 / 横屏：把四字整行右缘对齐到「300,000+」的墨迹右缘，间隔由 space-between 自动拉开
       var nums = mid.querySelectorAll('.theater-big');
-      if (portrait && top && nums.length > 1) {
+      if (top && nums.length > 1) {
         var numRight = inkEdge(nums[1], 'right');
         var firstLeft = inkEdge(spans[0], 'left');
         var rowW = numRight - firstLeft;
