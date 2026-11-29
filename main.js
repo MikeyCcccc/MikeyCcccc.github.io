@@ -521,16 +521,10 @@ document.documentElement.classList.add('js');
   // 两行字数不同，各自独立按目标宽度反算字号（等比缩放字高，不变形）。
   function alignTheaterBig() {
     var copy = document.querySelector('.theater-copy');
+    var top = document.querySelector('.theater-top');
     var spans = document.querySelectorAll('.theater-top span');
     var mid = document.querySelector('.theater-mid');
     if (!copy || !mid || spans.length < 4) return;
-    // 仅桌面端对齐；手机端（竖屏/横屏）四字紧凑，用户要求保持原样
-    if (window.innerWidth <= 860) {
-      mid.style.removeProperty('margin-left');
-      mid.style.removeProperty('width');
-      [].slice.call(mid.querySelectorAll('.theater-big')).forEach(function (el) { el.style.removeProperty('font-size'); });
-      return;
-    }
     // 用 Range 测「墨迹」边缘：letter-spacing 负值会让 scrollWidth 末尾留空白，
     // 导致盒子对齐了但视觉墨迹没到边（用户反馈右边差一截）。改按真实墨迹对齐。
     function inkEdge(el, side) {
@@ -541,6 +535,37 @@ document.documentElement.classList.add('js');
       return side === 'right'
         ? Math.max.apply(null, rects.map(function (r) { return r.right; }))
         : Math.min.apply(null, rects.map(function (r) { return r.left; }));
+    }
+    if (window.innerWidth <= 860) {
+      mid.style.removeProperty('margin-left');
+      mid.style.removeProperty('width');
+      [].slice.call(mid.querySelectorAll('.theater-big')).forEach(function (el) { el.style.removeProperty('font-size'); });
+      // 竖屏：把四字整行右缘对齐到「300,000+」的墨迹右缘，间隔由 space-between 自动拉开
+      var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
+      var nums = mid.querySelectorAll('.theater-big');
+      if (portrait && top && nums.length > 1) {
+        var numRight = inkEdge(nums[1], 'right');
+        var firstLeft = inkEdge(spans[0], 'left');
+        var rowW = numRight - firstLeft;
+        if (rowW > 0) {
+          top.style.width = rowW.toFixed(2) + 'px';
+          top.style.justifyContent = 'space-between';
+          top.style.gap = '0';
+          // 末字带 letter-spacing，墨迹右会比盒子右略短；按实测差值补偿一次
+          var delta = numRight - inkEdge(spans[3], 'right');
+          if (Math.abs(delta) > 0.5) top.style.width = (rowW + delta).toFixed(2) + 'px';
+        }
+      } else if (top) {
+        top.style.removeProperty('width');
+        top.style.removeProperty('justify-content');
+        top.style.removeProperty('gap');
+      }
+      return;
+    }
+    if (top) {
+      top.style.removeProperty('width');
+      top.style.removeProperty('justify-content');
+      top.style.removeProperty('gap');
     }
     var xianInkL = inkEdge(spans[0], 'left');   // 线 墨迹左
     var changInkR = inkEdge(spans[3], 'right'); // 场 墨迹右

@@ -500,6 +500,8 @@ a:active{opacity:.7}
   /* 首页文字保持原样：黑字压人物不加任何底色（用户确认保留此版式） */
   /* 提示条与 SCROLL 提示错开：竖屏下把 SCROLL 上移，不再被横屏提示压住 */
   .hero-scroll{bottom:4.2rem}
+  /* 竖屏剧场：四字字号与下方滚动字统一为 20px，横向拉开由 JS 对齐到 300,000+ 右缘 */
+  .theater-top{font-size:20px;justify-content:space-between;gap:0}
   /* 页脚：人物底图缩小置右，底边由 JS 动态对齐横线（--fpor-bottom 为无 JS 兜底值） */
   .footer{--fpor-bottom:10.6rem}
   .footer-portrait{width:56%}
