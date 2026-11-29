@@ -464,6 +464,13 @@ a:active{opacity:.7}
     background:linear-gradient(90deg,var(--black) 0%,var(--scrim-78) 8%,var(--scrim-16) 24%,var(--scrim-0) 42%),
                linear-gradient(0deg,var(--black) 0%,var(--scrim-0) 28%)}
 }
+/* 桌面端 footer 静态上叠 -56vh：把「让我们一起做点什么」的起点提前到产品经理页
+   素材离场处，消除二者之间那一整屏浅色 dead band。
+   静态负值不随滚动写入，文档高度恒定，滚到底仍贴视口底、无回弹。
+   用 min-height 排除矮横屏（走横屏专属规则），避免手机横屏误命中。 */
+@media(min-width:861px) and (min-height:561px){
+  .footer{margin-top:-56vh;position:relative;z-index:5}
+}
 @media(max-width:860px){
   .work-grid{grid-template-columns:minmax(0,1fr)}
   /* works 斜卡片在窄屏收窄 */
@@ -706,7 +713,9 @@ a:active{opacity:.7}
   .works-hero-title{font-size:clamp(2.2rem,7vh,4.4rem)}
   .works-kicker{font-size:clamp(.9rem,2.6vh,1.4rem)}
   /* 教育：恢复三栏；三行标题贴顶固定，等下方照片/竖排素材滑过后再一起上滑离场 */
-  .edu{padding-top:4rem;padding-bottom:190vh;overflow:visible}
+  /* 190vh 会在毕业照离场后留下约 340px 全黑 dead band；40vh 让 work-exp
+     在素材仍满屏时就从下方接入，三行标题/2018/优秀毕业生的顶位动效不变。 */
+  .edu{padding-top:4rem;padding-bottom:40vh;overflow:visible}
   /* 三行标题贴顶固定；素材（2018/优秀毕业生/毕业照）滑上来时要叠在标题之上。
      标题保持普通 sticky 层（z-index:2），素材舞台提到 z-index:5 形成独立层叠上下文，
      让带 transform 的照片/竖排文字整体盖过标题。 */

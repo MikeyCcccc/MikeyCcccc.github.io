@@ -46,7 +46,9 @@ document.documentElement.classList.add('js');
       var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
       // 三端进度都不封顶：滑过 sticky 区间时素材持续上移，直到随区块一起移出视口。
       // span 只决定各自节奏。竖屏 1.05（拉长离场拖动距离，避免消失太快）、横屏 0.55、桌面 0.54。
-      var span = portrait ? 1.05 : landscape ? 0.55 : 0.54;
+      // 桌面 span=1.2：让三张素材的离场跨过整个 sticky 轨道，在 footer 上顶时
+      // 才走完最后一程，避免素材提前消失后留下 500px 以上的浅色 dead band。
+      var span = portrait ? 1.05 : landscape ? 0.55 : 1.2;
       var p = -top / (h * span);
       return p < 0 ? 0 : p;
     }
