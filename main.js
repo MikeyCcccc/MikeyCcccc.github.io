@@ -45,8 +45,8 @@ document.documentElement.classList.add('js');
       var landscape = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
       var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
       // 三端进度都不封顶：滑过 sticky 区间时素材持续上移，直到随区块一起移出视口。
-      // span 只决定各自节奏（竖屏 0.72 保留阻力感、横屏 0.55、桌面 0.54）。
-      var span = portrait ? 0.72 : landscape ? 0.55 : 0.54;
+      // span 只决定各自节奏。竖屏 1.05（拉长离场拖动距离，避免消失太快）、横屏 0.55、桌面 0.54。
+      var span = portrait ? 1.05 : landscape ? 0.55 : 0.54;
       var p = -top / (h * span);
       return p < 0 ? 0 : p;
     }
@@ -120,9 +120,9 @@ document.documentElement.classList.add('js');
           var gap = footer.getBoundingClientRect().top - fxTail.getBoundingClientRect().bottom;
           var lineGap = parseFloat(getComputedStyle(fxTail).fontSize) * 0.6;
           var wantUp = Math.max(0, gap - lineGap);
-          // 等三张照片都出来后（第三张 lp≈1，即 p≈1）才开始跟随上顶，
-          // 避免 footer 提前把还没看全的照片顶走。
-          var footFactor = Math.max(0, Math.min(1, (p - 1.1) / 0.6));
+          // 等三张照片基本离场后才跟随上顶：section 增高+span 拉长后，
+          // 第三张照片到 p≈1.7 才移出视口，过早触发会把还没看全的照片顶走。
+          var footFactor = Math.max(0, Math.min(1, (p - 1.7) / 0.6));
           var pull = footFactor * wantUp;
           footerPull = pull;
           footer.style.transform = 'translateY(' + (-pull).toFixed(2) + 'px)';

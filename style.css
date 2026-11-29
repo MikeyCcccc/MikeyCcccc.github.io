@@ -602,7 +602,7 @@ a:active{opacity:.7}
   .js .fx-card{transform:rotate(var(--rot,0deg)) translateY(8vh)}
   /* 竖屏缩短产品经理页滚动区，让 footer「让我们一起做点什么」紧接素材上滑出现，
      不再留一大段静止空白 */
-  .work-exp{height:125vh}
+  .work-exp{height:145vh}
   .footer{margin-top:-32vh;position:relative;z-index:5}
 }
 
