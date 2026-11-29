@@ -628,16 +628,18 @@ a:active{opacity:.7}
     /* 签名已提到 grid 层，需要越出舞台破到 works 上，grid 不能再整体裁剪。
        改由 copy 与 visual 各自裁剪，既能防照片/文字破页，又放行签名。 */
     overflow:visible}
-  /* 滚动剧名原来正好压在舞台底边被裁掉：给 copy 留出下内边距，整块内容上移。
-     bottom 必须 flex:none，否则会被压扁到 9px，文字被自身 overflow:hidden 裁成半截。
-     关键：copy 内容总高必须 <= 可用高度，否则 justify-content:flex-end 会从顶部溢出，
-     被 overflow:hidden 裁掉「线下剧场」和「观众人数」上半截。收紧 mid 上下 margin。 */
-  .theater-copy{justify-content:flex-end;overflow:hidden;padding-bottom:.4rem}
+  /* 三块（线下剧场 / 数字 / 滚动行）用 space-between 均匀撑开，
+     不再全部挤在底部导致 top 与数字、数字与滚动行相互压叠。
+     bottom 必须 flex:none，否则会被压扁到 9px、被自身 overflow:hidden 裁成半截。 */
+  .theater-copy{justify-content:space-between;overflow:hidden;padding-bottom:.4rem}
   .theater-bottom{flex:none;margin-bottom:.3rem}
-  .theater-top{justify-content:flex-start;gap:.7em;letter-spacing:.18em;font-size:20px}
-  .theater-mid{margin:.4rem 0}
-  /* 放大到滚动行刚好贴底：32vh=15vw 在 844×390 约 124px */
-  .theater-big{font-size:min(32vh,15vw)}
+  .theater-top{justify-content:flex-start;gap:.7em;letter-spacing:.18em;font-size:20px;flex:none}
+  .theater-mid{margin:0;flex:none}
+  /* 数字缩小：原 32vh 太大，两行墨迹（line-height:.9 时每行比盒子高 30px+）
+     一头压住「线下剧场」、一头压住滚动行。20vh 在 844×390 约 78px，
+     line-height:1.15 让字形不再上下溢出，两行墨迹完整落在 mid 内。 */
+  .theater-big{font-size:min(20vh,10vw);line-height:1.15}
+  .theater-big+.theater-big{margin-top:.08em}
   /* 签名主体压在照片下缘，尾部越出 grid 破到下一页「舞台与镜头」顶部；
      theater 的 z-index:2 保证破页部分盖在 works 之上。 */
   .theater-signature{grid-column:2;grid-row:1;top:92%;left:50%;right:auto;transform:translateX(-50%);width:min(118%,520px)}
