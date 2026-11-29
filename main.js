@@ -57,30 +57,37 @@ document.documentElement.classList.add('js');
     // 桌面：第三张素材顶到「产品经理」行后，footer 才跟着上顶，直到顶到 PCG 行；
     // 追平后「我还曾是 / 腾讯产品经理 / PCG营收小组」三行才与 footer 一起上移。
     // 测距时把上一帧自身的 transform 加回去，避免位移被重复计入造成跳变。
-    var deskPull = 0, deskHeadY = 0;
+    var deskPull = 0, deskHeadY = 0, wantUp = 0;
+    // footer 上顶到 PCG 行的目标距离。只在页面顶部（scrollY=0，三行文字无
+    // transform、sticky 舞台未停靠）测一次作为常量；滚动中 fxTail 位于 sticky
+    // 舞台 + transform 容器内，任何实时测量都会漂移（1022→255），导致 footer
+    // 抖动、末页偶尔整页飞出视口。用干净的初始坐标可彻底消除反馈。
+    function measureWantUp(footer, fxTail) {
+      if (wantUp > 0) return;
+      if (window.scrollY > 4) return;
+      var tailDocBottom = fxTail.getBoundingClientRect().bottom + window.scrollY;
+      var w = Math.max(0, footer.getBoundingClientRect().top + window.scrollY - tailDocBottom);
+      if (w <= 0) return;
+      wantUp = w;
+    }
     function desktopFlow(footer, fxHead, fxTitle, fxTail, photo) {
+      measureWantUp(footer, fxTail);
       var titleBottom = fxTitle.getBoundingClientRect().bottom + deskHeadY;
-      var tailBottom = fxTail.getBoundingClientRect().bottom + deskHeadY;
-      var footerTop = footer.getBoundingClientRect().top + deskPull;
       var pass = titleBottom - photo.getBoundingClientRect().top;
       // 照片越过标题行后，用它继续上移的距离驱动 footer 追平 PCG 行
       var settle = Math.max(56, window.innerHeight * 0.32);
       var f = pass <= 0 ? 0 : pass >= settle ? 1 : pass / settle;
-      var wantUp = Math.max(0, footerTop - tailBottom);
-      // 追平之前文字不动；追平后文字与 footer 同步上移，footer 顶始终贴 PCG 行
+      // footer 上顶封顶在 wantUp（顶到 PCG 行即停），不再叠加不封顶的 headY；
+      // 追平后只让三行文字继续上移离场，footer 稳定停在 PCG 行处。
+      var pull = f * wantUp;
       var headY = pass > settle ? pass - settle : 0;
-      var pull = f * wantUp + headY;
-      // footer 是文档最后一个元素。过去 pull 叠加了不封顶的 headY，滚到底时
-      // 上移量达 2489px，footer 整个飞出视口；而 transform 不改变文档高度，
-      // 末尾就露出 body 背景，形成"两页空白页"。
-      // 把上移量限制在 footer 视觉底刚好贴视口底以内：滚到底时 pull 自然归零，
-      // footer 完整留在视口内，末尾不再有多余空白；三行文字仍按 headY 继续上移。
-      var footerNaturalBottom = footer.getBoundingClientRect().bottom + deskPull;
-      var maxPull = Math.max(0, footerNaturalBottom - window.innerHeight);
-      if (pull > maxPull) pull = maxPull;
       deskPull = pull;
       deskHeadY = headY;
-      footer.style.transform = 'translateY(' + (-pull).toFixed(2) + 'px)';
+      // 用负 margin-top 让 footer 真实上移：文档末尾随之缩短，footer 视觉底
+      // 始终与文档末端一致，滚到底正好贴视口底，无多余滚动空间/回弹/空白页。
+      // 不再用 transform（transform 不改文档高度，是上述问题的根源）。
+      footer.style.marginTop = (-pull).toFixed(2) + 'px';
+      footer.style.transform = 'none';
       fxHead.style.transform = 'translateY(' + (-headY).toFixed(2) + 'px)';
     }
     function update() {
@@ -146,14 +153,19 @@ document.documentElement.classList.add('js');
       if (portrait) {
         // 竖屏 footer 完全交给 CSS 静态负 margin，滚动中不碰它的任何样式。
       } else if (desktop) {
-        var dFooter = document.querySelector('.footer');
+        // footer 完全交给 CSS 静态负 margin（见 style.css 桌面 .footer）。
+        // 任何 JS 位移（transform / margin）都会与文档高度形成反馈：
+        // 末页内容偶尔飞出视口、拖动条多出一截、继续拖回弹。
+        // 这里只驱动三行文字随素材上移离场，不再碰 footer。
         var dHead = document.querySelector('.fx-head');
-        var dTitle = document.querySelector('.fx-title');
-        var dTail = document.querySelector('.fx-tail');
-        if (dFooter && dHead && dTitle && dTail && fxCards[2]) {
-          desktopFlow(dFooter, dHead, dTitle, dTail, fxCards[2]);
+        if (dHead) {
+          var titleBottom = document.querySelector('.fx-title').getBoundingClientRect().bottom + deskHeadY;
+          var pass = titleBottom - fxCards[2].getBoundingClientRect().top;
+          var settle = Math.max(56, window.innerHeight * 0.32);
+          var headY = pass > settle ? pass - settle : 0;
+          deskHeadY = headY;
+          dHead.style.transform = 'translateY(' + (-headY).toFixed(2) + 'px)';
         }
-        if (dFooter) { dFooter.style.removeProperty('margin-bottom'); dFooter.style.removeProperty('margin-top'); }
       } else {
         var f = document.querySelector('.footer');
         var h = document.querySelector('.fx-head');
@@ -161,6 +173,7 @@ document.documentElement.classList.add('js');
         if (h) h.style.removeProperty('transform');
         deskPull = 0;
         deskHeadY = 0;
+        wantUp = 0;
       }
     }
     window.addEventListener('scroll', update, { passive: true });
