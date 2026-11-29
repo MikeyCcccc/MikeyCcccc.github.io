@@ -224,7 +224,9 @@ a:active{opacity:.7}
   .edu-awards{line-height:1.5}
   /* 拉开标题与素材的初始间距：让标题固定后，2018 从更下方滑上来顶住，
      固定阶段才可见（间距太小会一固定就立刻顶到、看不到停留）。 */
-  .edu-stage{grid-template-columns:minmax(0,1fr);min-height:auto;gap:1rem;margin-top:8rem}
+  /* 标题固定在视口上部约 16% 处（见 main.js pinTop），这里同步拉开 2018 的起始距离，
+     保证固定阶段足够长；用 vh 而不是固定 rem，矮屏也不会一进页面就顶到。 */
+  .edu-stage{grid-template-columns:minmax(0,1fr);min-height:auto;gap:1rem;margin-top:26vh}
   .edu-repeat{flex-direction:row;flex-wrap:wrap;justify-content:center;font-size:1.1rem;gap:.5rem}
   .edu-repeat--right{text-align:center;transform:none;margin-top:1.5rem}
   .edu-photo{width:min(82%,440px);transform:rotate(-4deg)}
@@ -627,11 +629,13 @@ a:active{opacity:.7}
        改由 copy 与 visual 各自裁剪，既能防照片/文字破页，又放行签名。 */
     overflow:visible}
   /* 滚动剧名原来正好压在舞台底边被裁掉：给 copy 留出下内边距，整块内容上移。
-     bottom 必须 flex:none，否则会被压扁到 9px，文字被自身 overflow:hidden 裁成半截。 */
-  .theater-copy{justify-content:flex-end;overflow:hidden;padding-bottom:1.2rem}
-  .theater-bottom{flex:none}
+     bottom 必须 flex:none，否则会被压扁到 9px，文字被自身 overflow:hidden 裁成半截。
+     关键：copy 内容总高必须 <= 可用高度，否则 justify-content:flex-end 会从顶部溢出，
+     被 overflow:hidden 裁掉「线下剧场」和「观众人数」上半截。收紧 mid 上下 margin。 */
+  .theater-copy{justify-content:flex-end;overflow:hidden;padding-bottom:.4rem}
+  .theater-bottom{flex:none;margin-bottom:.3rem}
   .theater-top{justify-content:flex-start;gap:.7em;letter-spacing:.18em;font-size:20px}
-  .theater-mid{margin:1.2rem 0}
+  .theater-mid{margin:.4rem 0}
   /* 放大到滚动行刚好贴底：32vh=15vw 在 844×390 约 124px */
   .theater-big{font-size:min(32vh,15vw)}
   /* 签名主体压在照片下缘，尾部越出 grid 破到下一页「舞台与镜头」顶部；

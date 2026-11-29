@@ -550,7 +550,10 @@ document.documentElement.classList.add('js');
       }
       active = true;
       var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64;
-      var pinTop = navH + 8;
+      // 固定位置不能贴着 nav（navH+8）：2018 顶到奖学金行后标题立刻钻进 nav 白底被吞，
+      // 肉眼只看到最后一行闪一下，像「没跟随」。下移到视口上部约 16% 处，
+      // 释放后有约 135px 的可见跟随距离，能清楚看到三行与 2018 同步上移。
+      var pinTop = navH + Math.round(window.innerHeight * 0.16);
       var naturalTop = headAbs - scrollY;             // 不含本脚本位移的自然视口 top
       var comp = pinTop - naturalTop;                  // 把标题拉回 pinTop 所需的补偿
       var repLTop = repL.getBoundingClientRect().top;  // repL 未被本脚本位移，真实视口位置
