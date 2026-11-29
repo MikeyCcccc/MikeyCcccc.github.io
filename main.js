@@ -70,6 +70,14 @@ document.documentElement.classList.add('js');
       // 追平之前文字不动；追平后文字与 footer 同步上移，footer 顶始终贴 PCG 行
       var headY = pass > settle ? pass - settle : 0;
       var pull = f * wantUp + headY;
+      // footer 是文档最后一个元素。过去 pull 叠加了不封顶的 headY，滚到底时
+      // 上移量达 2489px，footer 整个飞出视口；而 transform 不改变文档高度，
+      // 末尾就露出 body 背景，形成"两页空白页"。
+      // 把上移量限制在 footer 视觉底刚好贴视口底以内：滚到底时 pull 自然归零，
+      // footer 完整留在视口内，末尾不再有多余空白；三行文字仍按 headY 继续上移。
+      var footerNaturalBottom = footer.getBoundingClientRect().bottom + deskPull;
+      var maxPull = Math.max(0, footerNaturalBottom - window.innerHeight);
+      if (pull > maxPull) pull = maxPull;
       deskPull = pull;
       deskHeadY = headY;
       footer.style.transform = 'translateY(' + (-pull).toFixed(2) + 'px)';
