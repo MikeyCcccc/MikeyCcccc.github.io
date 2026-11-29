@@ -71,8 +71,12 @@ document.documentElement.classList.add('js');
             // 工牌照：视频完整出现时露约一半；再往前滑完整出现。
             cardEndY = -window.innerHeight * 0.22;
           } else if (i === 2) {
-            // 个人照：工牌照完整出现时露约一半；再往前滑完整出现。
-            cardEndY = -window.innerHeight * 0.41;
+            // 个人照：工牌照完整出现时露约一半；放大后仍按真实可视高度重新算终点。
+            var photoStackTop = c.parentElement.getBoundingClientRect().top;
+            var photoBaseTop = photoStackTop + c.offsetTop;
+            var photoVisualH = c.getBoundingClientRect().height;
+            var photoHalfTop = window.innerHeight - photoVisualH / 2;
+            cardEndY = 2 * (photoHalfTop - photoBaseTop) - cardStartY;
           }
         }
         var y = cardStartY + (cardEndY - cardStartY) * lp;

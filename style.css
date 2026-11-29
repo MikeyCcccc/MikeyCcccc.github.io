@@ -310,7 +310,7 @@ a:active{opacity:.7}
   .fx-card--video{width:50%;left:0;top:-6%;aspect-ratio:16/10;--rot:-8deg;z-index:3}
   /* 工牌照再放大并下沉：高度接近视频，位置沿右下阶梯继续下移，避开 PCG 行 */
   .fx-card--badge{width:34%;right:2%;top:auto;bottom:-35%;--rot:0deg;z-index:4}
-  .fx-card--photo{width:26%;left:38%;top:26%;bottom:auto;--rot:7deg;z-index:5}
+  .fx-card--photo{width:29%;left:33%;top:26%;bottom:auto;--rot:7deg;z-index:5}
 }
 
 /* 7 WORKS / SHOWREEL */
