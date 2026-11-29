@@ -701,7 +701,9 @@ document.documentElement.classList.add('js');
       return window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
     }
     function triggerAt() {
-      return window.innerHeight * (portraitNow() ? 1.3 : 1);
+      // 竖屏杂志墙本身就在首屏下方约 1.15vh，旧阈值 1.3vh 会在页面加载时
+      // 就触发渐显，用户根本看不到。改为 0.8vh：网格顶部进入视口约 1/5 时才渐显。
+      return window.innerHeight * (portraitNow() ? 0.8 : 1);
     }
     gsap.set(cells, { y: '2rem', opacity: 0 });
     function update() {
