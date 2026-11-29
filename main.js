@@ -519,16 +519,45 @@ document.documentElement.classList.add('js');
     var edu = document.querySelector('.edu');
     var inner = document.querySelector('.edu-inner');
     if (!head || !repL || !repR || !awards || !edu || !inner) return;
+    // 占位块：标题转成 fixed 后替它留在文档流里，避免下方素材突然上跳。
+    var holder = document.createElement('div');
+    holder.setAttribute('aria-hidden', 'true');
+    holder.style.height = '0px';
+    holder.style.pointerEvents = 'none';
+    head.parentNode.insertBefore(holder, head.nextSibling);
+
     var headAbs = 0, awardsAbs = 0, repAbs = 0, innerBottomAbs = 0, headH = 0, repRBaseTy = 0, active = false;
+    var fixed = false, fixedTop = 0;
 
     function transformY(el) {
       var t = getComputedStyle(el).transform;
       return t === 'none' ? 0 : new DOMMatrixReadOnly(t).m42;
     }
+    function restoreFixed() {
+      if (!fixed) return;
+      head.style.removeProperty('position');
+      head.style.removeProperty('top');
+      head.style.removeProperty('left');
+      head.style.removeProperty('width');
+      head.style.removeProperty('z-index');
+      holder.style.height = '0px';
+      fixed = false;
+    }
+    function activateFixed(top, rect) {
+      holder.style.height = rect.height + 'px';
+      head.style.position = 'fixed';
+      head.style.top = top + 'px';
+      head.style.left = rect.left + 'px';
+      head.style.width = rect.width + 'px';
+      head.style.zIndex = '2';
+      fixed = true;
+      fixedTop = top;
+    }
 
-    // 测量前先清掉本脚本的 transform 并强制重排，保证拿到自然文档坐标。
+    // 测量前先恢复文档流并清掉 transform，拿到静态坐标。
     // 右列本身有 CSS transform（竖屏 8.5rem / 横屏 3rem），先记下这个基准再加增量。
     function measure() {
+      restoreFixed();
       head.style.transform = 'translateY(0px)';
       repL.style.transform = 'translateY(0px)';
       repR.style.removeProperty('transform');
@@ -547,6 +576,7 @@ document.documentElement.classList.add('js');
       var portraitPhone = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
       var landscapePhone = window.matchMedia('(orientation:landscape) and (max-height:560px) and (min-width:600px)').matches;
       if (!portraitPhone && !landscapePhone) {
+        restoreFixed();
         if (active) {
           head.style.removeProperty('transform');
           repL.style.removeProperty('transform');
@@ -556,24 +586,45 @@ document.documentElement.classList.add('js');
         return;
       }
       active = true;
+      var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64;
+      var wantTop = portraitPhone ? navH + Math.round(window.innerHeight * 0.26)
+                                  : navH + Math.round(window.innerHeight * 0.12);
       var cs = getComputedStyle(head);
-      // 竖屏 / 横屏都用 CSS sticky 固定标题：滚到固定点时浏览器直接停住，
-      // 不再用 JS 正向补偿把标题往下推（那会造成「往下滑三行反而下移」的跳变）。
-      var anchorTop = (cs.position === 'sticky') ? (parseFloat(cs.top) || 0) : 0;
+      var cssTop = cs.position === 'sticky' ? (parseFloat(cs.top) || 0) : wantTop;
 
-      // sticky 的自然位置：被 CSS top 卡住，同时被直接包含块 .edu-inner 的底边推出。
-      var naturalTop = Math.max(anchorTop, headAbs - window.scrollY);
+      var naturalDocTop = headAbs - window.scrollY;
       var stickyEndTop = innerBottomAbs - headH - window.scrollY;
-      if (stickyEndTop < naturalTop) naturalTop = stickyEndTop;
+
+      // 有些手机浏览器（尤其内置/旧版 WebKit）祖先 overflow 会让 CSS sticky 失效，
+      // 标题仍跟着文档滚。这里检测：应该固定时若实际 rect.top 仍低于目标点，
+      // 就改用 JS fixed 兜底，按当前位置冻结，绝不把它往下推。
+      // stickyEndTop 是视口坐标，比较滚动位置时要换成绝对滚动阈值。
+      var stickyEndScroll = innerBottomAbs - headH - wantTop;
+      if (!fixed && naturalDocTop < wantTop - 1 && window.scrollY < stickyEndScroll + 50) {
+        var rect = head.getBoundingClientRect();
+        var untransformedTop = rect.top - transformY(head);
+        if (untransformedTop < wantTop - 2) activateFixed(Math.max(untransformedTop, 0), rect);
+      }
+      if (fixed && window.scrollY <= headAbs - wantTop) restoreFixed();
+      if (fixed && window.scrollY > stickyEndScroll + 200) restoreFixed();
+
+      var baseTop = fixed ? fixedTop : cssTop;
+      var naturalTop;
+      if (fixed) {
+        naturalTop = fixedTop;
+      } else {
+        naturalTop = Math.max(cssTop, naturalDocTop);
+        if (stickyEndTop < naturalTop) naturalTop = stickyEndTop;
+      }
 
       // 2018 顶部顶到「固定态奖学金行底部」时的滚动位置。
-      var trigger = repAbs - (anchorTop + (awardsAbs - headAbs));
+      var trigger = repAbs - (baseTop + (awardsAbs - headAbs));
       var targetTop = naturalTop;
       var repY = 0;
       if (window.scrollY > trigger) {
         var d = window.scrollY - trigger;
         // 释放后标题减速上移；左右两列同步减速，间距恒定。
-        targetTop = anchorTop - d * 0.55;
+        targetTop = baseTop - d * 0.55;
         repY = d * 0.45;
       }
 
