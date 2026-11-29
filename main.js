@@ -21,6 +21,15 @@ document.documentElement.classList.add('js');
     var fxCards = [].slice.call(document.querySelectorAll('.fx-card'));
     var fxSec = document.querySelector('.work-exp');
     if (!fxCards.length || !fxSec) return;
+    var fxStage = document.querySelector('.work-exp-stage');
+    // 元素相对 sticky 舞台的静态布局坐标：不含 transform，也不随滚动漂移。
+    // 第三张素材若用 getBoundingClientRect().top 作基准，舞台解除 sticky 后
+    // 该值持续变负，位移被二次放大，素材移出视口后又被推回来（回弹）。
+    function topWithinStage(el) {
+      var t = 0, cur = el;
+      while (cur && cur !== fxStage) { t += cur.offsetTop; cur = cur.offsetParent; }
+      return t;
+    }
     if (reduceMotion) {
       fxCards.forEach(function (c) {
         var rot = getComputedStyle(c).getPropertyValue('--rot').trim() || '0deg';
@@ -41,6 +50,7 @@ document.documentElement.classList.add('js');
       var p = -top / (h * span);
       return p < 0 ? 0 : p;
     }
+    var footerPull = 0;
     function update() {
       var p = progress();
       var secTop = fxSec.getBoundingClientRect().top;
@@ -72,9 +82,10 @@ document.documentElement.classList.add('js');
             // 工牌照：视频完整出现时露约一半；再往前滑完整出现。
             cardEndY = -window.innerHeight * 0.22;
           } else if (i === 2) {
-            // 个人照：工牌照完整出现时露约一半；放大后仍按真实可视高度重新算终点。
-            var photoStackTop = c.parentElement.getBoundingClientRect().top;
-            var photoBaseTop = photoStackTop + c.offsetTop;
+            // 个人照：工牌照完整出现时露约一半。基准用相对 sticky 舞台的静态坐标，
+            // 不再用实时 getBoundingClientRect().top —— 后者在舞台解除 sticky 后
+            // 持续变负，会把已移出视口的素材二次推回（回弹）。
+            var photoBaseTop = topWithinStage(c);
             var photoVisualH = c.getBoundingClientRect().height;
             var photoHalfTop = window.innerHeight - photoVisualH / 2;
             cardEndY = 2 * (photoHalfTop - photoBaseTop) - cardStartY;
@@ -98,6 +109,26 @@ document.documentElement.classList.add('js');
         var rot = getComputedStyle(c).getPropertyValue('--rot').trim() || '0deg';
         c.style.transform = 'rotate(' + rot + ') translateY(' + y.toFixed(2) + 'px)';
       });
+      // 竖屏：footer「让我们一起做点什么」随产品经理页进度加速上叠，
+      // 顶部最终追到 PCG营收小组那行下方约一行处，消除中间的静止空白。
+      if (portrait) {
+        var footer = document.querySelector('.footer');
+        var fxTail = document.querySelector('.fx-tail');
+        if (footer && fxTail) {
+          // 先清掉上一次的位移再测静态间距，避免把已上移的 footer 又算进 gap 形成负反馈。
+          footer.style.transform = 'translateY(0px)';
+          var gap = footer.getBoundingClientRect().top - fxTail.getBoundingClientRect().bottom;
+          var lineGap = parseFloat(getComputedStyle(fxTail).fontSize) * 0.6;
+          var wantUp = Math.max(0, gap - lineGap);
+          var pull = Math.max(0, Math.min(1, p / 0.9)) * wantUp;
+          footerPull = pull;
+          footer.style.transform = 'translateY(' + (-pull).toFixed(2) + 'px)';
+        }
+      } else {
+        var f = document.querySelector('.footer');
+        if (f) f.style.removeProperty('transform');
+        footerPull = 0;
+      }
     }
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update, { passive: true });
