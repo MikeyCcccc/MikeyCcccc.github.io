@@ -115,9 +115,13 @@ document.documentElement.classList.add('js');
         if (desktop) {
           if (i === 0) {
             // 桌面初始态：视频按真实元素高度动态计算，第一屏恰好露出约一半；
-            // lp=1 时视频完整出现在上方，随后继续上移离场。
-            var stackTop = c.parentElement.getBoundingClientRect().top;
-            var baseTop = stackTop + c.offsetTop;
+            // lp=1 时视频完整出现在上方，随后随舞台上移离场。
+            // 基准用相对 sticky 舞台的静态坐标（与第三张一致）。旧代码用实时
+            // getBoundingClientRect().top：舞台解除 sticky 后该值持续变负，
+            // cardEndY 被同步抬升，正好抵消舞台上移，把视频钉在视口同一 y 上，
+            // 表现为「三张都到位后视频还单独往下滚」。静态基准让位移与滚动条
+            // 严格一一对应，视频随舞台一起离场。
+            var baseTop = topWithinStage(c);
             cardStartY = window.innerHeight - c.offsetHeight / 2 - baseTop;
             cardEndY = window.innerHeight * 0.12 - baseTop;
           } else if (i === 1) {
