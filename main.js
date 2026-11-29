@@ -52,7 +52,8 @@ document.documentElement.classList.add('js');
     }
     var footerPull = 0;
     // footer 当前带 translateY(-footerPull)，测静态间距时要把位移加回去。
-    // 用已记录的 footerPull 反推，不再在 scroll 里改 transform/高度（否则滚动会被 clamp 卡住）。
+    // 用已记录的 footerPull 反推；margin-bottom 不改变 footer 自身文档坐标，
+    // 且 footer 与 fxTail 的相对间距与滚动位置无关，因此这里的测量是静态稳定的。
     function footerWantUp(footer, fxTail) {
       var fTop = footer.getBoundingClientRect().top + footerPull;
       var gap = fTop - fxTail.getBoundingClientRect().bottom;
@@ -153,10 +154,20 @@ document.documentElement.classList.add('js');
           var footFactor = Math.max(0, Math.min(1, (p - 1.7) / 0.6));
           var pull = footFactor * wantUp;
           footerPull = pull;
-          // 用负 margin-top 而不是 transform 上叠：transform 不改变文档高度，
-          // 页脚视觉盒上移后下方会留下与 pull 等高的空白；负 margin 同时缩短文档，
-          // 页脚真实底边始终贴住文档末端，滚到底不再有空白。
-          footer.style.marginTop = 'calc(-32vh - ' + pull.toFixed(2) + 'px)';
+          // 抖动根因与修法：
+          // 之前用动态 margin-top 上叠，它一边产生位移、一边改变文档高度。滚到底时
+          // scrollY 被 clamp 到新 max → progress() 重算 p 变小 → pull 回落 → margin 复原
+          // → 文档又变长 → scrollY 又能到底，两状态反复横跳 = 原地抖动。
+          // 修法：位移交给 transform（完全不影响文档高度）；文档高度用 margin-bottom 缩短，
+          // 它不改变 footer 自身位置，wantUp 是静态几何量不随 scrollY 变，故无反馈环。
+          // 滚到底时 pull == wantUp，footer 视觉底边正好贴视口底，不留空白。
+          // 只用 transform 上叠：它不改变文档高度，滚到底时 scrollY 稳定、不会 clamp 振荡。
+          // 上叠后 footer 视觉底上方移 pull，文档末端会露出 pull 高度的背景；
+          // 竖屏 html/body 背景已设为 --black（见 style.css），这段与 footer 黑底连成一体，
+          // 不会出现白/空条。绝不再用 margin-top/bottom 动态缩短文档 —— 那会改变
+          // document.scrollHeight，scrollY 被 clamp 后 progress() 重算又改 pull，形成正反馈抖动。
+          footer.style.transform = 'translateY(' + (-pull).toFixed(2) + 'px)';
+          footer.style.removeProperty('margin-bottom');
         }
       } else if (desktop) {
         var dFooter = document.querySelector('.footer');
