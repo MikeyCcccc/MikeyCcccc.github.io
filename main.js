@@ -47,7 +47,9 @@ document.documentElement.classList.add('js');
       var startY = window.innerHeight * startRatio;
       var endRatio = portrait ? -0.35 : -0.08;
       var endY = window.innerHeight * endRatio;
-      var stagger = landscape ? 0 : 0.05;
+      // 桌面三张素材同步移动，保持既定分行，避免错峰导致中途追上叠在一起；
+      // 竖屏保留轻微错峰做出错落感。
+      var stagger = portrait ? 0.05 : 0;
       fxCards.forEach(function (c, i) {
         // 每张卡错峰：进度按 i*stagger 延迟，但整体共享同一 p，refresh 不影响。
         var d = i * stagger;

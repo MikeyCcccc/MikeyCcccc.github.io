@@ -280,14 +280,14 @@ a:active{opacity:.7}
 /* 三张素材交错分行：左上横屏视频 / 右中工牌照 / 左下个人照；后出现者压在上层 */
 /* 桌面端严格分行：视频下移到第二行高度、并收窄，个人照收窄下沉，两者之间留出空隙，
    即使滚到末尾整体上滑也不会互相遮挡（两卡相对位置固定） */
-.fx-card--video{width:31%;left:0;top:10%;aspect-ratio:16/10;--rot:-6deg;z-index:3}
+.fx-card--video{width:29%;left:0;top:6%;aspect-ratio:16/10;--rot:-6deg;z-index:3}
 /* 右中：工牌照（竖图，原图人像侧躺，图片自身顺时针旋转 90° 正立） */
-.fx-card--badge{width:34%;right:7%;top:22%;aspect-ratio:760/894;--rot:7deg;z-index:4}
-/* 新工牌照人像已正立、透明底，无需再旋转 90°；contain 保证左上角完整不被裁 */
+/* 工牌照不旋转：旋转会让左上角的手越出 stage 被 overflow 裁掉；
+   contain 按原图比例完整显示，左上角的手保持完整 */
+.fx-card--badge{width:30%;right:8%;top:22%;aspect-ratio:760/894;--rot:0deg;z-index:4;background:transparent}
 .fx-card--badge img{transform:none;background:transparent;object-fit:contain}
-.fx-card--badge{background:transparent}
 /* 左下：个人照（竖图，放在视频下一行；最后出现，最上层） */
-.fx-card--photo{width:16%;left:5%;bottom:-3%;aspect-ratio:4/5;--rot:-5deg;z-index:5}
+.fx-card--photo{width:15%;left:5%;bottom:-1%;aspect-ratio:4/5;--rot:-5deg;z-index:5}
 /* 素材不做渐显。关键：JS 初始化前先用 CSS 把素材藏在视口下方，
    避免脚本/字体加载慢时素材先以最终位置闪现、随后被 GSAP 拉回起点
    造成"先出现→突然消失→再逐个出现"的跳变。GSAP 接管后会覆盖 translateY 但保留 rotate。 */
