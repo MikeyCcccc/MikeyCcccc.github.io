@@ -256,7 +256,7 @@ a:active{opacity:.7}
 
 /* 6 WORK EXPERIENCE — 参考 sophiaamoruso FOUNDERS 版式（淡蓝底 + 超大字 + 斜叠卡片） */
 /* 文字区 sticky 贴顶：滚到顶部后三行文字固定，继续下滑只滑动素材 */
-.work-exp{position:relative;background:#e8eef6;color:#14161c;isolation:isolate;height:200vh}
+.work-exp{position:relative;background:#e8eef6;color:#14161c;isolation:isolate;height:170vh}
 .work-exp-stage{position:sticky;top:0;height:100svh;overflow:hidden;padding:calc(var(--nav-h) + 2vh) var(--pad) 2vh}
 .work-exp-inner{position:relative;z-index:1;max-width:var(--maxw);height:100%;margin:0 auto;
   display:flex;flex-direction:column;justify-content:center}
