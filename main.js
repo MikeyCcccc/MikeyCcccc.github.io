@@ -482,6 +482,53 @@ document.documentElement.classList.add('js');
     { yPercent: -8, rotation: -6, opacity: 1, ease: 'none',
       scrollTrigger: { trigger: '.edu', start: 'top bottom', end: 'bottom top', scrub: 0.75 } });
 
+  // 竖屏教育页：三行标题先贴在 nav 下方固定，等左侧 2018 竖排上滑顶到
+  // 标题（奖学金行）下方时，标题解除固定、跟着素材一起上滑离场。
+  // 用原生 scroll + translateY 补偿，不依赖 ScrollTrigger，避免 refresh 跳变。
+  (function () {
+    var head = document.querySelector('.edu-head');
+    var edu = document.querySelector('.edu');
+    var repL = document.querySelector('.edu-repeat--left');
+    if (!head || !edu || !repL) return;
+    var headAbs = 0, lockComp = null, active = false, curComp = 0;
+    function measure() { headAbs = head.getBoundingClientRect().top + scrollY - curComp; }
+    function update() {
+      var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
+      if (!portrait) {
+        if (active) { head.style.removeProperty('transform'); active = false; lockComp = null; curComp = 0; }
+        return;
+      }
+      active = true;
+      var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64;
+      var pinTop = navH + 8;
+      var naturalTop = headAbs - scrollY;             // 不含本脚本位移的自然视口 top
+      var comp = pinTop - naturalTop;                  // 把标题拉回 pinTop 所需的补偿
+      var headH = head.offsetHeight;
+      var repLTop = repL.getBoundingClientRect().top;  // repL 未被本脚本位移，真实视口位置
+      if (comp <= 0) {
+        lockComp = null;
+        head.style.transform = 'translateY(0px)';
+        curComp = 0;
+        return;
+      }
+      // repL 顶部尚未顶到固定标题底部 → 继续固定（补偿跟随增长）
+      if (repLTop > pinTop + headH) {
+        lockComp = comp;
+        head.style.transform = 'translateY(' + comp.toFixed(2) + 'px)';
+        curComp = comp;
+      } else {
+        // 已顶到：补偿锁定在触发瞬间的值，标题随文档流一起上移
+        if (lockComp === null) lockComp = comp;
+        head.style.transform = 'translateY(' + lockComp.toFixed(2) + 'px)';
+        curComp = lockComp;
+      }
+    }
+    measure();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', function () { head.style.transform = 'translateY(0px)'; curComp = 0; measure(); lockComp = null; update(); }, { passive: true });
+    update();
+  })();
+
   // tilt-card parallax like reference book/netflix poster
   gsap.utils.toArray('.dance-card img').forEach(function (img) {
     gsap.fromTo(img, { yPercent: -8 }, {
