@@ -464,12 +464,14 @@ a:active{opacity:.7}
     background:linear-gradient(90deg,var(--black) 0%,var(--scrim-78) 8%,var(--scrim-16) 24%,var(--scrim-0) 42%),
                linear-gradient(0deg,var(--black) 0%,var(--scrim-0) 28%)}
 }
-/* 桌面端 footer 静态上叠 -56vh：把「让我们一起做点什么」的起点提前到产品经理页
+/* 桌面端 footer 静态上叠 -40vh：把「让我们一起做点什么」的起点提前到产品经理页
    素材离场处，消除二者之间那一整屏浅色 dead band。
+   -56vh 会让 footer 过早盖住尚在下方展开的第 2/3 张素材；-40vh 是实测临界值，
+   三张素材完整露出后 footer 才从下方接住。
    静态负值不随滚动写入，文档高度恒定，滚到底仍贴视口底、无回弹。
    用 min-height 排除矮横屏（走横屏专属规则），避免手机横屏误命中。 */
 @media(min-width:861px) and (min-height:561px){
-  .footer{margin-top:-56vh;position:relative;z-index:5}
+  .footer{margin-top:-40vh;position:relative;z-index:5}
 }
 @media(max-width:860px){
   .work-grid{grid-template-columns:minmax(0,1fr)}
