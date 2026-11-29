@@ -610,10 +610,11 @@ a:active{opacity:.7}
   .theater{height:340vh}
   .theater-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);grid-template-rows:1fr;gap:1.5rem;
     padding-top:calc(var(--nav-h) + 1vh);padding-bottom:0}
-  .theater-copy{justify-content:center}
-  .theater-top{justify-content:flex-start;gap:.7em;letter-spacing:.18em;font-size:1.05rem}
+  .theater-copy{justify-content:flex-end}
+  .theater-top{justify-content:flex-start;gap:.7em;letter-spacing:.18em;font-size:20px}
   .theater-mid{margin:1.2rem 0}
-  .theater-big{font-size:clamp(2.8rem,9vh,6rem)}
+  /* 放大到滚动行刚好贴底：32vh=15vw 在 844×390 约 124px */
+  .theater-big{font-size:min(32vh,15vw)}
   .theater-visual{min-height:0}
   /* 杂志墙：恢复四列三行 */
   .media-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,clamp(90px,20vh,150px));
@@ -637,10 +638,12 @@ a:active{opacity:.7}
   .dance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   /* 产品经理页：横屏专用素材版式（此前误套手机尺寸，素材溢出并互相遮挡） */
   .work-exp-stage{padding-top:calc(var(--nav-h) + 1vh);padding-bottom:1vh}
-  .fx-kicker{font-size:14px;margin-bottom:.35rem}
-  .fx-title{font-size:clamp(2rem,5.5vh,3rem)}
-  .fx-tail{margin-top:.35rem}
-  .fx-t-right{font-size:14px}
+  .work-exp-inner{justify-content:flex-start}
+  /* 产品经理页三行字放大到约占舞台 50% 高度（与桌面端视觉量级一致） */
+  .fx-kicker{font-size:clamp(1.6rem,7.2vh,2.5rem);margin-bottom:.4rem}
+  .fx-title{font-size:clamp(3.2rem,25.6vh,8rem)}
+  .fx-tail{margin-top:.4rem}
+  .fx-t-right{font-size:clamp(1.6rem,7.2vh,2.5rem)}
   .fx-stack{flex:none;height:52vh;margin-top:.4rem}
   /* 视频完整铺在上方且层级最高；工牌照右侧；人像照下沉到视频下层，不遮挡视频 */
   .fx-card--video{width:40%;left:0;top:0;aspect-ratio:16/9;z-index:8}

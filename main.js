@@ -43,9 +43,10 @@ document.documentElement.classList.add('js');
     }
     function update() {
       var p = progress();
+      var secTop = fxSec.getBoundingClientRect().top;
       var landscape = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
       var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
-      var startRatio = landscape ? 0.35 : portrait ? 0.10 : 0.55;
+      var startRatio = landscape ? 0.10 : portrait ? 0.10 : 0.55;
       var startY = window.innerHeight * startRatio;
       var endRatio = portrait ? -0.35 : -0.08;
       var endY = window.innerHeight * endRatio;
@@ -80,6 +81,20 @@ document.documentElement.classList.add('js');
           }
         }
         var y = cardStartY + (cardEndY - cardStartY) * lp;
+        // 桌面：模块尚未完全进入视口时，视频固定在模块左侧中段，不提前跑到模块顶边。
+        // 随 secTop 从 1 屏收到 0，平滑过渡到「完全进入时半露」的既有初态。
+        if (desktop && i === 0 && secTop > 0) {
+          var entry = Math.min(1, secTop / window.innerHeight);
+          // 目标：视频相对模块自身停在左侧中段，即视口 y = secTop + 0.5vh。
+          // baseTop 已含 secTop，所以这里只减元素自身 offsetTop，避免把 secTop 算两次。
+          var midY = window.innerHeight * 0.5 - c.offsetTop;
+          y = y + (midY - y) * entry;
+        }
+        // 桌面：第三个素材完整出现后放慢离场速度，避免一滑就消失。
+        if (desktop && i === 2 && lp > 1) {
+          var fullY = cardStartY + (cardEndY - cardStartY);
+          y = fullY + (y - fullY) * 0.42;
+        }
         var rot = getComputedStyle(c).getPropertyValue('--rot').trim() || '0deg';
         c.style.transform = 'rotate(' + rot + ') translateY(' + y.toFixed(2) + 'px)';
       });
@@ -536,7 +551,10 @@ document.documentElement.classList.add('js');
         ? Math.max.apply(null, rects.map(function (r) { return r.right; }))
         : Math.min.apply(null, rects.map(function (r) { return r.left; }));
     }
-    if (window.innerWidth <= 860) {
+    // 宽横屏（如 932×430）虽 >860，但属于横屏布局，不能被桌面数字对齐覆盖字号。
+    var compact = window.innerWidth <= 860 ||
+      window.matchMedia('(orientation:landscape) and (max-height:560px) and (min-width:600px)').matches;
+    if (compact) {
       mid.style.removeProperty('margin-left');
       mid.style.removeProperty('width');
       [].slice.call(mid.querySelectorAll('.theater-big')).forEach(function (el) { el.style.removeProperty('font-size'); });
