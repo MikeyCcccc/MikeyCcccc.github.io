@@ -120,7 +120,10 @@ document.documentElement.classList.add('js');
           var gap = footer.getBoundingClientRect().top - fxTail.getBoundingClientRect().bottom;
           var lineGap = parseFloat(getComputedStyle(fxTail).fontSize) * 0.6;
           var wantUp = Math.max(0, gap - lineGap);
-          var pull = Math.max(0, Math.min(1, p / 0.9)) * wantUp;
+          // 等三张照片都出来后（第三张 lp≈1，即 p≈1）才开始跟随上顶，
+          // 避免 footer 提前把还没看全的照片顶走。
+          var footFactor = Math.max(0, Math.min(1, (p - 1.1) / 0.6));
+          var pull = footFactor * wantUp;
           footerPull = pull;
           footer.style.transform = 'translateY(' + (-pull).toFixed(2) + 'px)';
         }
