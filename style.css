@@ -190,8 +190,9 @@ a:active{opacity:.7}
   .theater-top{font-size:clamp(1.5rem,2vw,1.9rem);max-width:42rem}
   .theater-bottom{font-size:clamp(1.4rem,1.9vw,1.8rem);max-width:42rem}
   .theater-mid{margin:2.2rem 0}
-  /* 签名略宽于照片列，加强破页压叠感（仍以照片列中心对齐） */
-  .theater-signature{width:min(118%,820px)}
+  /* 签名移到 grid 层后，用 grid-column 把包含块限定回右侧照片列，
+     否则百分比会按整行宽度算，签名会跑到页面中间。 */
+  .theater-signature{grid-column:2;grid-row:1;left:50%;right:auto;transform:translateX(-50%);width:min(118%,820px)}
 }
 
 /* 4 EDU */
@@ -303,6 +304,8 @@ a:active{opacity:.7}
    视频左上、工牌照右下、个人照居中，三者横向错开互不遮挡。
    限定 min-width:861px 且 min-height:561px：手机竖屏(390×844)与横屏(844×390/932×430)均不命中。 */
 @media(min-width:861px) and (min-height:561px){
+  /* 桌面剧场：观众人数 / 300,000+ 两行之间拉开行距（手机端保持原样） */
+  .theater-big+.theater-big{margin-top:.18em}
   /* 三行文字放大：整体高度约占舞台一半。上下两行等大、间距一致 */
   .fx-kicker{font-size:clamp(1.8rem,3.8vw,3.5rem);margin-bottom:3rem}
   .fx-title{font-size:clamp(4rem,13.5vw,13rem)}
@@ -618,20 +621,20 @@ a:active{opacity:.7}
   .theater{height:340vh}
   .theater-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);grid-template-rows:1fr;gap:1.5rem;
     padding-top:calc(var(--nav-h) + 1vh);padding-bottom:0;
-    /* 裁剪舞台内所有内容（滚动文字在 copy 里、照片在 visual 里），确保下滑交界时
-       剧场内容不会越过 section 底边压到下一页 works 视频上。
-       sticky 元素自身 overflow:hidden 只裁剪后代，不影响其 sticky 定位。
-       横屏签名已收回白底内(top:80%)，不需要破页，裁剪安全。 */
-    overflow:hidden}
-  .theater-copy{justify-content:flex-end}
+    /* 签名已提到 grid 层，需要越出舞台破到 works 上，grid 不能再整体裁剪。
+       改由 copy 与 visual 各自裁剪，既能防照片/文字破页，又放行签名。 */
+    overflow:visible}
+  /* 滚动剧名原来正好压在舞台底边被裁掉：给 copy 留出下内边距，整块内容上移。
+     bottom 必须 flex:none，否则会被压扁到 9px，文字被自身 overflow:hidden 裁成半截。 */
+  .theater-copy{justify-content:flex-end;overflow:hidden;padding-bottom:1.2rem}
+  .theater-bottom{flex:none}
   .theater-top{justify-content:flex-start;gap:.7em;letter-spacing:.18em;font-size:20px}
   .theater-mid{margin:1.2rem 0}
   /* 放大到滚动行刚好贴底：32vh=15vw 在 844×390 约 124px */
   .theater-big{font-size:min(32vh,15vw)}
-  /* 横屏不再破页：签名收回白底内，照片列也严格裁剪。
-     之前 visual overflow:visible + strip 的 will-change 合成层会把照片溢出到
-     clip 之外、压到下一页视频上（用户看到的破页）。这里直接裁剪 visual。 */
-  .theater-signature{top:80%}
+  /* 签名主体压在照片下缘，尾部越出 grid 破到下一页「舞台与镜头」顶部；
+     theater 的 z-index:2 保证破页部分盖在 works 之上。 */
+  .theater-signature{grid-column:2;grid-row:1;top:92%;left:50%;right:auto;transform:translateX(-50%);width:min(118%,520px)}
   .theater-visual{min-height:0;overflow:hidden}
   /* 杂志墙：恢复四列三行 */
   .media-grid{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,clamp(90px,20vh,150px));

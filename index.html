@@ -139,13 +139,14 @@
           <div class="theater-card" data-page-node-id="b1AWTQZ1Sauy7SuxdLtEOv"><img src="assets/theater/theater-03.webp" alt="《天堂岛之歌》小剧场演出剧照" width="1400" height="933" data-page-node-id="eHioVG4smKRZCdSvAPPsc0"></div>
         </div>
       </div>
-      <!-- 签名：粗笔刷体 + difference 反相，字覆盖处底图照片反相透出，尾部少量破页到下一页 -->
-      <div class="theater-signature" aria-hidden="true" data-page-node-id="J3PyVsVh64l0eXcvMvFJH9">
-        <svg viewBox="0 0 1100 230" role="presentation" data-page-node-id="DFAdOYaM1vmHWMrrWhHjMO">
-          <!-- 白色实心粗笔刷字；容器用 mix-blend-mode:difference，使字覆盖处的照片反相 -->
-          <text x="50%" y="62%" text-anchor="middle" font-family="'Permanent Marker Local','Permanent Marker',cursive" font-size="140" font-weight="400" fill="#ffffff" transform="rotate(-5 550 115)" data-page-node-id="tELa2qMHngSKF1EmENGSO7">MIKEY CHEN</text>
-        </svg>
-      </div>
+    </div>
+    <!-- 签名放在 grid 层而不是 visual 层：横屏 grid 需要 overflow:hidden 裁照片/文字，
+         但签名必须能越出舞台破到下一页「舞台与镜头」之上，因此提到 grid 直接子层。 -->
+    <div class="theater-signature" aria-hidden="true" data-page-node-id="J3PyVsVh64l0eXcvMvFJH9">
+      <svg viewBox="0 0 1100 230" role="presentation" data-page-node-id="DFAdOYaM1vmHWMrrWhHjMO">
+        <!-- 白色实心粗笔刷字；容器用 mix-blend-mode:difference，使字覆盖处的照片反相 -->
+        <text x="50%" y="62%" text-anchor="middle" font-family="'Permanent Marker Local','Permanent Marker',cursive" font-size="140" font-weight="400" fill="#ffffff" transform="rotate(-5 550 115)" data-page-node-id="tELa2qMHngSKF1EmENGSO7">MIKEY CHEN</text>
+      </svg>
     </div>
   </div>
 </section>

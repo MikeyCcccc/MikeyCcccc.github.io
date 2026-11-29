@@ -59,6 +59,27 @@ document.documentElement.classList.add('js');
       var lineGap = parseFloat(getComputedStyle(fxTail).fontSize) * 0.6;
       return Math.max(0, gap - lineGap);
     }
+    // 桌面：第三张素材顶到「产品经理」行后，footer 才跟着上顶，直到顶到 PCG 行；
+    // 追平后「我还曾是 / 腾讯产品经理 / PCG营收小组」三行才与 footer 一起上移。
+    // 测距时把上一帧自身的 transform 加回去，避免位移被重复计入造成跳变。
+    var deskPull = 0, deskHeadY = 0;
+    function desktopFlow(footer, fxHead, fxTitle, fxTail, photo) {
+      var titleBottom = fxTitle.getBoundingClientRect().bottom + deskHeadY;
+      var tailBottom = fxTail.getBoundingClientRect().bottom + deskHeadY;
+      var footerTop = footer.getBoundingClientRect().top + deskPull;
+      var pass = titleBottom - photo.getBoundingClientRect().top;
+      // 照片越过标题行后，用它继续上移的距离驱动 footer 追平 PCG 行
+      var settle = Math.max(56, window.innerHeight * 0.32);
+      var f = pass <= 0 ? 0 : pass >= settle ? 1 : pass / settle;
+      var wantUp = Math.max(0, footerTop - tailBottom);
+      // 追平之前文字不动；追平后文字与 footer 同步上移，footer 顶始终贴 PCG 行
+      var headY = pass > settle ? pass - settle : 0;
+      var pull = f * wantUp + headY;
+      deskPull = pull;
+      deskHeadY = headY;
+      footer.style.transform = 'translateY(' + (-pull).toFixed(2) + 'px)';
+      fxHead.style.transform = 'translateY(' + (-headY).toFixed(2) + 'px)';
+    }
     function update() {
       var p = progress();
       var secTop = fxSec.getBoundingClientRect().top;
@@ -132,12 +153,29 @@ document.documentElement.classList.add('js');
           var footFactor = Math.max(0, Math.min(1, (p - 1.7) / 0.6));
           var pull = footFactor * wantUp;
           footerPull = pull;
-          footer.style.transform = 'translateY(' + (-pull).toFixed(2) + 'px)';
+          // 用负 margin-top 而不是 transform 上叠：transform 不改变文档高度，
+          // 页脚视觉盒上移后下方会留下与 pull 等高的空白；负 margin 同时缩短文档，
+          // 页脚真实底边始终贴住文档末端，滚到底不再有空白。
+          footer.style.marginTop = 'calc(-32vh - ' + pull.toFixed(2) + 'px)';
         }
+      } else if (desktop) {
+        var dFooter = document.querySelector('.footer');
+        var dHead = document.querySelector('.fx-head');
+        var dTitle = document.querySelector('.fx-title');
+        var dTail = document.querySelector('.fx-tail');
+        if (dFooter && dHead && dTitle && dTail && fxCards[2]) {
+          desktopFlow(dFooter, dHead, dTitle, dTail, fxCards[2]);
+        }
+        if (dFooter) { dFooter.style.removeProperty('margin-bottom'); dFooter.style.removeProperty('margin-top'); }
+        footerPull = 0;
       } else {
         var f = document.querySelector('.footer');
-        if (f) f.style.removeProperty('transform');
+        var h = document.querySelector('.fx-head');
+        if (f) { f.style.removeProperty('transform'); f.style.removeProperty('margin-bottom'); f.style.removeProperty('margin-top'); }
+        if (h) h.style.removeProperty('transform');
         footerPull = 0;
+        deskPull = 0;
+        deskHeadY = 0;
       }
     }
     window.addEventListener('scroll', update, { passive: true });
@@ -496,9 +534,14 @@ document.documentElement.classList.add('js');
     var head = document.querySelector('.edu-head');
     var edu = document.querySelector('.edu');
     var repL = document.querySelector('.edu-repeat--left');
-    if (!head || !edu || !repL) return;
-    var headAbs = 0, lockComp = null, active = false, curComp = 0;
-    function measure() { headAbs = head.getBoundingClientRect().top + scrollY - curComp; }
+    var awards = document.querySelector('.edu-awards');
+    if (!head || !edu || !repL || !awards) return;
+    var headAbs = 0, awardsAbs = 0, repAbs = 0, lockComp = null, active = false, curComp = 0;
+    function measure() {
+      headAbs = head.getBoundingClientRect().top + scrollY - curComp;
+      awardsAbs = awards.getBoundingClientRect().bottom + scrollY - curComp;
+      repAbs = repL.getBoundingClientRect().top + scrollY;
+    }
     function update() {
       var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
       if (!portrait) {
@@ -510,7 +553,6 @@ document.documentElement.classList.add('js');
       var pinTop = navH + 8;
       var naturalTop = headAbs - scrollY;             // 不含本脚本位移的自然视口 top
       var comp = pinTop - naturalTop;                  // 把标题拉回 pinTop 所需的补偿
-      var headH = head.offsetHeight;
       var repLTop = repL.getBoundingClientRect().top;  // repL 未被本脚本位移，真实视口位置
       if (comp <= 0) {
         lockComp = null;
@@ -518,14 +560,19 @@ document.documentElement.classList.add('js');
         curComp = 0;
         return;
       }
-      // repL 顶部尚未顶到固定标题底部 → 继续固定（补偿跟随增长）
-      if (repLTop > pinTop + headH) {
-        lockComp = comp;
+      // 固定时奖学金行的视口位置：nav 下 pinTop + 该行相对标题的自然偏移。
+      // 用这个静态阈值而不是当前 awards 盒子位置 —— 手机快滑时一帧可能跨过整段，
+      // 旧写法会在跳帧后把 lockComp 锁成「当前补偿」，标题看起来完全没跟随。
+      var pinAwardsBottom = pinTop + (awardsAbs - headAbs);
+      // 2018 顶到奖学金行下方之前的补偿，值恒等于 repAbs - awardsAbs，与当前滚动无关。
+      var lockTarget = repAbs - awardsAbs;
+      if (repLTop > pinAwardsBottom) {
+        lockComp = null;
         head.style.transform = 'translateY(' + comp.toFixed(2) + 'px)';
         curComp = comp;
       } else {
-        // 已顶到：补偿锁定在触发瞬间的值，标题随文档流一起上移
-        if (lockComp === null) lockComp = comp;
+        // 已顶到：锁定触发瞬间的补偿，标题随文档流与 2018 一起上移。
+        if (lockComp === null) lockComp = lockTarget;
         head.style.transform = 'translateY(' + lockComp.toFixed(2) + 'px)';
         curComp = lockComp;
       }
