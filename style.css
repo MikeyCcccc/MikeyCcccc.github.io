@@ -502,6 +502,9 @@ a:active{opacity:.7}
 
 /* 竖屏专属调整（横屏/桌面完全不受影响） */
 @media(max-width:860px) and (orientation:portrait){
+  /* footer 用 transform 上叠，滚到底会露出 body 背景；竖屏设为深色，
+     与 footer 黑底连成一体，避免出现一大片白区域。 */
+  html,body{background:var(--black)}
   /* 首页文字保持原样：黑字压人物不加任何底色（用户确认保留此版式） */
   /* 提示条与 SCROLL 提示错开：竖屏下把 SCROLL 上移，不再被横屏提示压住 */
   .hero-scroll{bottom:4.2rem}
@@ -614,7 +617,12 @@ a:active{opacity:.7}
   /* 剧场：恢复左右双栏 */
   .theater{height:340vh}
   .theater-grid{grid-template-columns:minmax(0,1.35fr) minmax(0,.65fr);grid-template-rows:1fr;gap:1.5rem;
-    padding-top:calc(var(--nav-h) + 1vh);padding-bottom:0}
+    padding-top:calc(var(--nav-h) + 1vh);padding-bottom:0;
+    /* 裁剪舞台内所有内容（滚动文字在 copy 里、照片在 visual 里），确保下滑交界时
+       剧场内容不会越过 section 底边压到下一页 works 视频上。
+       sticky 元素自身 overflow:hidden 只裁剪后代，不影响其 sticky 定位。
+       横屏签名已收回白底内(top:80%)，不需要破页，裁剪安全。 */
+    overflow:hidden}
   .theater-copy{justify-content:flex-end}
   .theater-top{justify-content:flex-start;gap:.7em;letter-spacing:.18em;font-size:20px}
   .theater-mid{margin:1.2rem 0}

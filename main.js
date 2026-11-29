@@ -51,6 +51,14 @@ document.documentElement.classList.add('js');
       return p < 0 ? 0 : p;
     }
     var footerPull = 0;
+    // footer 当前带 translateY(-footerPull)，测静态间距时要把位移加回去。
+    // 用已记录的 footerPull 反推，不再在 scroll 里改 transform/高度（否则滚动会被 clamp 卡住）。
+    function footerWantUp(footer, fxTail) {
+      var fTop = footer.getBoundingClientRect().top + footerPull;
+      var gap = fTop - fxTail.getBoundingClientRect().bottom;
+      var lineGap = parseFloat(getComputedStyle(fxTail).fontSize) * 0.6;
+      return Math.max(0, gap - lineGap);
+    }
     function update() {
       var p = progress();
       var secTop = fxSec.getBoundingClientRect().top;
@@ -115,11 +123,10 @@ document.documentElement.classList.add('js');
         var footer = document.querySelector('.footer');
         var fxTail = document.querySelector('.fx-tail');
         if (footer && fxTail) {
-          // 先清掉上一次的位移再测静态间距，避免把已上移的 footer 又算进 gap 形成负反馈。
-          footer.style.transform = 'translateY(0px)';
-          var gap = footer.getBoundingClientRect().top - fxTail.getBoundingClientRect().bottom;
-          var lineGap = parseFloat(getComputedStyle(fxTail).fontSize) * 0.6;
-          var wantUp = Math.max(0, gap - lineGap);
+          var wantUp = footerWantUp(footer, fxTail);
+          // footer 用 transform 上叠、不改变文档流，滚到底会露出 body 背景。
+          // 竖屏下 body 背景已设为 --black（见 style.css），露出的黑色与 footer 连成一体，
+          // 不留白。此处不再改 margin/padding，避免反复改高度把滚动位置 clamp 住。
           // 等三张照片基本离场后才跟随上顶：section 增高+span 拉长后，
           // 第三张照片到 p≈1.7 才移出视口，过早触发会把还没看全的照片顶走。
           var footFactor = Math.max(0, Math.min(1, (p - 1.7) / 0.6));
