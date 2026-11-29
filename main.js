@@ -504,78 +504,93 @@ document.documentElement.classList.add('js');
     { yPercent: -8, rotation: -6, opacity: 1, ease: 'none',
       scrollTrigger: { trigger: '.edu', start: 'top bottom', end: 'bottom top', scrub: 0.75 } });
 
-  // 竖屏教育页：三行标题先固定，等左侧 2018 竖排上滑顶到奖学金行下方时，
-  // 标题解除固定、随滚动与 2018 一起上移离场。
+  // 教育页：三行标题先固定，等左侧 2018 竖排上滑顶到奖学金行下方时，
+  // 标题解除固定、与 2018 一起上移离场。竖屏和横屏都要「顶着」，
+  // 右侧「优秀毕业生」那一列同时冻结，跟 2018 同步上移，不再自己滑走。
   //
-  // 重写为纯函数式（round39）：comp 只由 scrollY 与静态文档坐标决定，没有 lockComp /
-  // curComp 之类的中间状态。旧实现有两个真实缺陷：
-  //  1) 用实时 repL.getBoundingClientRect().top 判触发、用 curComp 反推自然位置，
-  //     快滑跳帧或布局重排后两者失真，标题「看起来没跟随」；
-  //  2) 手机滚动时地址栏收起会触发 resize，旧 resize 处理把标题弹到屏幕外
-  //     （实测 headTop 116 → -519）。
-  // 现在只需在尺寸/字体/图片变化时重新测一次静态坐标，滚动中不再改任何测量基准。
+  // 纯函数式（round39 竖屏 / round42 横屏 / round43 右列）：位移只由 scrollY 与静态文档坐标决定。
+  // 竖屏标题靠本脚本补偿固定在视口 26%；横屏标题本身是 CSS sticky，固定在 nav 下方。
+  // 触发后标题以约 0.55 倍速上移，左右两列补 +0.45 倍位移，保持贴合。
   (function () {
     var head = document.querySelector('.edu-head');
     var repL = document.querySelector('.edu-repeat--left');
+    var repR = document.querySelector('.edu-repeat--right');
     var awards = document.querySelector('.edu-awards');
-    if (!head || !repL || !awards) return;
-    var headAbs = 0, awardsAbs = 0, repAbs = 0, active = false;
+    var edu = document.querySelector('.edu');
+    var inner = document.querySelector('.edu-inner');
+    if (!head || !repL || !repR || !awards || !edu || !inner) return;
+    var headAbs = 0, awardsAbs = 0, repAbs = 0, innerBottomAbs = 0, headH = 0, repRBaseTy = 0, active = false;
 
-    // 测量前先清掉本脚本的 transform，强制重排，保证拿到的是自然文档坐标，
-    // 不再依赖「上一帧补偿值」反推（那是旧实现的失真来源）。
+    function transformY(el) {
+      var t = getComputedStyle(el).transform;
+      return t === 'none' ? 0 : new DOMMatrixReadOnly(t).m42;
+    }
+
+    // 测量前先清掉本脚本的 transform 并强制重排，保证拿到自然文档坐标。
+    // 右列本身有 CSS transform（竖屏 8.5rem / 横屏 3rem），先记下这个基准再加增量。
     function measure() {
       head.style.transform = 'translateY(0px)';
-      repL.style.transform = 'translateY(0px)';      // 2018 也会被本脚本位移，测前一并归零
-      void head.offsetHeight;                       // 强制重排，让 transform 归零生效
+      repL.style.transform = 'translateY(0px)';
+      repR.style.removeProperty('transform');
+      void head.offsetHeight;
+      repRBaseTy = transformY(repR);
       headAbs = head.getBoundingClientRect().top + window.scrollY;
       awardsAbs = awards.getBoundingClientRect().bottom + window.scrollY;
       repAbs = repL.getBoundingClientRect().top + window.scrollY;
+      innerBottomAbs = inner.getBoundingClientRect().bottom + window.scrollY;
+      headH = head.offsetHeight;
     }
 
     function update() {
-      var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
-      if (!portrait) {
+      var mobile = window.matchMedia('(max-width:860px)').matches;
+      if (!mobile) {
         if (active) {
           head.style.removeProperty('transform');
           repL.style.removeProperty('transform');
+          repR.style.removeProperty('transform');
           active = false;
         }
         return;
       }
       active = true;
+      var portrait = window.matchMedia('(orientation:portrait)').matches;
       var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64;
-      // 固定点下移到视口 26%：贴着 nav 时标题一释放就钻进导航，肉眼只看到一行闪过。
-      // 26vh 给释放后留出足够空间看到标题持续上移。
-      var pinTop = navH + Math.round(window.innerHeight * 0.26);
-      var pinStart = headAbs - pinTop;                                   // 标题自然到达 pinTop 的滚动位置
-      // 2018 顶部顶到「固定态奖学金行底部」时的滚动位置：
-      //   固定态下奖学金行底部 = pinTop + (awardsAbs - headAbs)
-      var trigger = repAbs - (pinTop + (awardsAbs - headAbs));
-      var releaseComp = pinTop - (headAbs - trigger);
-      var comp = 0;
-      if (window.scrollY > pinStart) {
-        if (window.scrollY <= trigger) {
-          // 固定阶段：动态补偿把标题钉在 pinTop；2018 仍在文档流里自然上移。
-          comp = pinTop - (headAbs - window.scrollY);
-        } else {
-          // 释放后减速跟随：标题以约 0.55 倍速上移。1:1 跟随时标题从 pinTop 到
-          // 移出屏幕只有约 280px 滚动，手机一次惯性滑动就跨过，看起来像「没跟随」。
-          // 减速后可见跟随距离超过 500px，能清楚看到三行标题持续上移离场。
-          // 两段在 trigger 处连续（scrollY===trigger 时增量 0）。
-          comp = releaseComp + (window.scrollY - trigger) * 0.45;
-        }
-      }
-      var headY = comp > 0 ? comp : 0;
-      head.style.transform = 'translateY(' + headY.toFixed(2) + 'px)';
+      var cs = getComputedStyle(head);
+      var stickyTop = (!portrait && cs.position === 'sticky') ? (parseFloat(cs.top) || 0) : 0;
+      // 竖屏把固定点下移到视口 26%，给释放后留出肉眼可见的跟随距离；
+      // 横屏沿用 CSS sticky 的实际 top（nav-h + 12vh）。
+      var anchorTop = portrait ? navH + Math.round(window.innerHeight * 0.26) : stickyTop;
 
-      // 2018 必须「顶着」三行标题一起走：释放后给 2018 施加与标题相同的增量位移，
-      // 让它俩保持贴合（奖学金行底 - 2018 顶的间距恒定），而不是 2018 以 1 倍速
-      // 冲到标题前面去。固定阶段 2018 不额外位移，仍自然上滑直到顶到奖学金行。
+      // 标题未加 transform 时的自然视口位置。横屏 sticky 会被 nav 下的 top 卡住，
+      // 也会被直接包含块 .edu-inner 的底边推出；竖屏就是普通文档流位置。
+      var naturalTop;
+      if (portrait) {
+        naturalTop = headAbs - window.scrollY;
+      } else {
+        naturalTop = Math.max(stickyTop, headAbs - window.scrollY);
+        var stickyEndTop = innerBottomAbs - headH - window.scrollY;
+        if (stickyEndTop < naturalTop) naturalTop = stickyEndTop;
+      }
+
+      // 2018 顶部顶到「固定态奖学金行底部」时的滚动位置。
+      var trigger = repAbs - (anchorTop + (awardsAbs - headAbs));
+      var targetTop = naturalTop;
       var repY = 0;
       if (window.scrollY > trigger) {
-        repY = (window.scrollY - trigger) * 0.45;
+        var d = window.scrollY - trigger;
+        // 释放后标题减速上移；2018 同步减速，两人之间的间距恒定。
+        targetTop = anchorTop - d * 0.55;
+        repY = d * 0.45;
+      } else if (portrait && naturalTop < anchorTop) {
+        targetTop = anchorTop;
       }
+
+      // 横屏 sticky 的标题需要负位移才能从 nav 下方往上顶，不能把 headY 夹到 0。
+      var headY = targetTop - naturalTop;
+      head.style.transform = 'translateY(' + headY.toFixed(2) + 'px)';
       repL.style.transform = 'translateY(' + repY.toFixed(2) + 'px)';
+      // 右侧「优秀毕业生」与 2018 同时冻结：保留 CSS 基准位移，叠加同一增量。
+      repR.style.transform = 'translateY(' + (repRBaseTy + repY).toFixed(2) + 'px)';
     }
 
     // 尺寸/字体/图片变化后重测静态坐标；rAF 内执行，等布局稳定。
@@ -591,6 +606,20 @@ document.documentElement.classList.add('js');
     window.addEventListener('orientationchange', scheduleMeasure, { passive: true });
     window.addEventListener('load', scheduleMeasure);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(scheduleMeasure);
+    // 后面的 ScrollTrigger / refreshAll 会插入 pin-spacer、改变 .edu 的文档坐标，
+    // 首帧测到的静态坐标会过期；refresh 后和延迟兜底都要重测，否则 trigger 过早。
+    if (window.ScrollTrigger && ScrollTrigger.addEventListener) {
+      ScrollTrigger.addEventListener('refresh', scheduleMeasure);
+    }
+    if ('ResizeObserver' in window) {
+      var eduRO = new ResizeObserver(scheduleMeasure);
+      eduRO.observe(edu);
+    }
+    document.querySelectorAll('.edu img').forEach(function (img) {
+      img.addEventListener('load', scheduleMeasure, { once: true });
+    });
+    setTimeout(scheduleMeasure, 400);
+    setTimeout(scheduleMeasure, 1200);
   })();
 
   // tilt-card parallax like reference book/netflix poster

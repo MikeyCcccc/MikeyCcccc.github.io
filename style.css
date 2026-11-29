@@ -703,7 +703,8 @@ a:active{opacity:.7}
   /* 三行标题贴顶固定；素材（2018/优秀毕业生/毕业照）滑上来时要叠在标题之上。
      标题保持普通 sticky 层（z-index:2），素材舞台提到 z-index:5 形成独立层叠上下文，
      让带 transform 的照片/竖排文字整体盖过标题。 */
-  .edu-head{position:sticky;top:calc(var(--nav-h) + .5vh);z-index:2;background:var(--black);
+  /* 横屏标题固定点下移：nav 下方留出约 12vh，让 2018 顶上来后三行标题还有可见的上移距离 */
+  .edu-head{position:sticky;top:calc(var(--nav-h) + 12vh);z-index:2;background:var(--black);
     padding-bottom:.4rem}
   .edu-headline{font-size:clamp(1.8rem,6vh,3.4rem)}
   .edu-stage{position:relative;z-index:5;
