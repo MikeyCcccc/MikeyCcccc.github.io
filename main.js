@@ -33,29 +33,49 @@ document.documentElement.classList.add('js');
       var top = fxSec.getBoundingClientRect().top;
       var h = fxSec.offsetHeight - window.innerHeight;
       if (h <= 0) return 0;
-      // 动画在前 55% 滚动区间内走完，避免"滑半天只动一点点"
-      var p = -top / (h * 0.55);
-      return p < 0 ? 0 : p > 1 ? 1 : p;
+      var landscape = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
+      var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
+      // 三端进度都不封顶：滑过 sticky 区间时素材持续上移，直到随区块一起移出视口。
+      // span 只决定各自节奏（竖屏 0.72 保留阻力感、横屏 0.55、桌面 0.54）。
+      var span = portrait ? 0.72 : landscape ? 0.55 : 0.54;
+      var p = -top / (h * span);
+      return p < 0 ? 0 : p;
     }
     function update() {
       var p = progress();
       var landscape = window.matchMedia('(orientation:landscape) and (max-height:560px)').matches;
       var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
-      // 竖屏初始就基本摆到位（上方空白少），但上滑幅度加大让位移明显；
-      // 桌面/横屏保留原有较大位移。
       var startRatio = landscape ? 0.35 : portrait ? 0.10 : 0.55;
       var startY = window.innerHeight * startRatio;
       var endRatio = portrait ? -0.35 : -0.08;
       var endY = window.innerHeight * endRatio;
-      // 桌面三张素材同步移动，保持既定分行，避免错峰导致中途追上叠在一起；
-      // 竖屏保留轻微错峰做出错落感。
-      var stagger = portrait ? 0.05 : 0;
+      var desktop = !portrait && !landscape;
+      var stagger = desktop ? 0.25 : portrait ? 0.05 : 0;
+      var step = desktop ? 0.5 : 1;
       fxCards.forEach(function (c, i) {
-        // 每张卡错峰：进度按 i*stagger 延迟，但整体共享同一 p，refresh 不影响。
+        // 错峰出现 + 不封顶：第1张走完时第2张 50%（桌面），随后各自继续上移。
         var d = i * stagger;
-        var lp = (p - d) / (1 - d);
-        lp = lp < 0 ? 0 : lp > 1 ? 1 : lp;
-        var y = startY + (endY - startY) * lp;
+        var lp = (p - d) / step;
+        if (lp < 0) lp = 0;
+        var cardStartY = startY;
+        var cardEndY = endY;
+        if (desktop) {
+          if (i === 0) {
+            // 桌面初始态：视频按真实元素高度动态计算，第一屏恰好露出约一半；
+            // lp=1 时视频完整出现在上方，随后继续上移离场。
+            var stackTop = c.parentElement.getBoundingClientRect().top;
+            var baseTop = stackTop + c.offsetTop;
+            cardStartY = window.innerHeight - c.offsetHeight / 2 - baseTop;
+            cardEndY = window.innerHeight * 0.12 - baseTop;
+          } else if (i === 1) {
+            // 工牌照：视频完整出现时露约一半；再往前滑完整出现。
+            cardEndY = -window.innerHeight * 0.22;
+          } else if (i === 2) {
+            // 个人照：工牌照完整出现时露约一半；再往前滑完整出现。
+            cardEndY = -window.innerHeight * 0.41;
+          }
+        }
+        var y = cardStartY + (cardEndY - cardStartY) * lp;
         var rot = getComputedStyle(c).getPropertyValue('--rot').trim() || '0deg';
         c.style.transform = 'rotate(' + rot + ') translateY(' + y.toFixed(2) + 'px)';
       });

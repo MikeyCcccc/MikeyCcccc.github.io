@@ -297,6 +297,21 @@ a:active{opacity:.7}
   .fx-card--badge{width:54%;right:2%;top:34%;--rot:7deg}
   .fx-card--photo{width:46%;left:2%;bottom:0;--rot:-5deg}
 }
+/* 桌面专用：三素材参考「舞台与镜头」错叠版式 —— 放大并带旋转角度，
+   视频左上、工牌照右下、个人照居中，三者横向错开互不遮挡。
+   限定 min-width:861px 且 min-height:561px：手机竖屏(390×844)与横屏(844×390/932×430)均不命中。 */
+@media(min-width:861px) and (min-height:561px){
+  /* 三行文字放大：整体高度约占舞台一半。上下两行等大、间距一致 */
+  .fx-kicker{font-size:clamp(1.8rem,3.8vw,3.5rem);margin-bottom:3rem}
+  .fx-title{font-size:clamp(4rem,13.5vw,13rem)}
+  .fx-tail{margin-top:3rem}
+  .fx-t-right{font-size:clamp(1.8rem,3.8vw,3.5rem)}
+  /* 视频放大到右侧触及中线；另两张放大且尺寸接近，纵向错开成阶梯，让出 PCG 那行 */
+  .fx-card--video{width:50%;left:0;top:-6%;aspect-ratio:16/10;--rot:-8deg;z-index:3}
+  /* 工牌照再放大并下沉：高度接近视频，位置沿右下阶梯继续下移，避开 PCG 行 */
+  .fx-card--badge{width:34%;right:2%;top:auto;bottom:-35%;--rot:0deg;z-index:4}
+  .fx-card--photo{width:26%;left:38%;top:26%;bottom:auto;--rot:7deg;z-index:5}
+}
 
 /* 7 WORKS / SHOWREEL */
 /* WORKS：参考 sophiaamoruso 全屏视频页 —— 底视频铺满，滚动时斜卡片叠上来 */
