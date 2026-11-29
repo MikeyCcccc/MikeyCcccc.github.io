@@ -616,8 +616,10 @@ a:active{opacity:.7}
   /* footer 用一次性静态负 margin 贴上产品经理页尾段：
      - 文档高度全程恒定 → 滚到底不会与 scroll clamp 形成正反馈抖动；
      - footer 底始终是文档末端 → 滚到底正好贴视口底，不留黑色长条；
-     - 负值按视口高度成比例，不依赖加载时的滚动位置，任何入口结果一致。 */
-  .footer{margin-top:-75vh;position:relative;z-index:5}
+     - 负值按视口高度成比例，不依赖加载时的滚动位置，任何入口结果一致。
+     - -32vh 是实测临界值：三张素材都能完整露出后 footer 才上顶；
+       更负（如 -75vh）会让 footer 过早盖住第三张素材 photo。 */
+  .footer{margin-top:-32vh;position:relative;z-index:5}
 }
 
 /* 矮竖屏（如 360×780）：footer 内容比视口还高时，滚到底标题会被固定导航压住。
