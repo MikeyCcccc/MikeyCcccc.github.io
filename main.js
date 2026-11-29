@@ -525,6 +525,7 @@ document.documentElement.classList.add('js');
     // 不再依赖「上一帧补偿值」反推（那是旧实现的失真来源）。
     function measure() {
       head.style.transform = 'translateY(0px)';
+      repL.style.transform = 'translateY(0px)';      // 2018 也会被本脚本位移，测前一并归零
       void head.offsetHeight;                       // 强制重排，让 transform 归零生效
       headAbs = head.getBoundingClientRect().top + window.scrollY;
       awardsAbs = awards.getBoundingClientRect().bottom + window.scrollY;
@@ -534,7 +535,11 @@ document.documentElement.classList.add('js');
     function update() {
       var portrait = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
       if (!portrait) {
-        if (active) { head.style.removeProperty('transform'); active = false; }
+        if (active) {
+          head.style.removeProperty('transform');
+          repL.style.removeProperty('transform');
+          active = false;
+        }
         return;
       }
       active = true;
@@ -550,7 +555,7 @@ document.documentElement.classList.add('js');
       var comp = 0;
       if (window.scrollY > pinStart) {
         if (window.scrollY <= trigger) {
-          // 固定阶段：动态补偿把标题钉在 pinTop。
+          // 固定阶段：动态补偿把标题钉在 pinTop；2018 仍在文档流里自然上移。
           comp = pinTop - (headAbs - window.scrollY);
         } else {
           // 释放后减速跟随：标题以约 0.55 倍速上移。1:1 跟随时标题从 pinTop 到
@@ -560,7 +565,17 @@ document.documentElement.classList.add('js');
           comp = releaseComp + (window.scrollY - trigger) * 0.45;
         }
       }
-      head.style.transform = 'translateY(' + (comp > 0 ? comp : 0).toFixed(2) + 'px)';
+      var headY = comp > 0 ? comp : 0;
+      head.style.transform = 'translateY(' + headY.toFixed(2) + 'px)';
+
+      // 2018 必须「顶着」三行标题一起走：释放后给 2018 施加与标题相同的增量位移，
+      // 让它俩保持贴合（奖学金行底 - 2018 顶的间距恒定），而不是 2018 以 1 倍速
+      // 冲到标题前面去。固定阶段 2018 不额外位移，仍自然上滑直到顶到奖学金行。
+      var repY = 0;
+      if (window.scrollY > trigger) {
+        repY = (window.scrollY - trigger) * 0.45;
+      }
+      repL.style.transform = 'translateY(' + repY.toFixed(2) + 'px)';
     }
 
     // 尺寸/字体/图片变化后重测静态坐标；rAF 内执行，等布局稳定。
