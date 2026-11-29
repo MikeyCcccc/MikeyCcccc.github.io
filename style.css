@@ -181,7 +181,9 @@ a:active{opacity:.7}
 .theater-signature svg{width:100%;height:auto;display:block}
 /* 手机端：签名上移到照片下缘内侧（避免主体掉出容器），并放大让粗笔刷字清晰 */
 @media(max-width:860px){
-  .theater-signature{top:90%;width:min(112%,420px)}
+  /* 签名提到 grid 层后 top 按整屏算，不再是照片列高度：
+     90% 时几乎贴齐舞台底（破页仅 3px，428×926 甚至为负），下移到 94% 恢复约 30px 破页。 */
+  .theater-signature{top:94%;width:min(112%,420px)}
 }
 @media(prefers-reduced-motion:reduce){.theater-mark svg{animation:none}}
 /* 桌面端剧场页：参考 Sophia $350M 版式，左侧字号整体加大、右侧照片+签名放大、两列贴近 */
