@@ -542,8 +542,11 @@ document.documentElement.classList.add('js');
     }
 
     function update() {
-      var mobile = window.matchMedia('(max-width:860px)').matches;
-      if (!mobile) {
+      // 移动端判定要和 CSS 断点一致：横屏手机上 CSS 宽度可能大于 860px，
+      // 旧判断把这类横屏当桌面直接跳过，「横屏顶着」就完全不生效。
+      var portraitPhone = window.matchMedia('(orientation:portrait) and (max-width:860px)').matches;
+      var landscapePhone = window.matchMedia('(orientation:landscape) and (max-height:560px) and (min-width:600px)').matches;
+      if (!portraitPhone && !landscapePhone) {
         if (active) {
           head.style.removeProperty('transform');
           repL.style.removeProperty('transform');
@@ -553,24 +556,15 @@ document.documentElement.classList.add('js');
         return;
       }
       active = true;
-      var portrait = window.matchMedia('(orientation:portrait)').matches;
-      var navH = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--nav-h')) || 64;
       var cs = getComputedStyle(head);
-      var stickyTop = (!portrait && cs.position === 'sticky') ? (parseFloat(cs.top) || 0) : 0;
-      // 竖屏把固定点下移到视口 26%，给释放后留出肉眼可见的跟随距离；
-      // 横屏沿用 CSS sticky 的实际 top（nav-h + 12vh）。
-      var anchorTop = portrait ? navH + Math.round(window.innerHeight * 0.26) : stickyTop;
+      // 竖屏 / 横屏都用 CSS sticky 固定标题：滚到固定点时浏览器直接停住，
+      // 不再用 JS 正向补偿把标题往下推（那会造成「往下滑三行反而下移」的跳变）。
+      var anchorTop = (cs.position === 'sticky') ? (parseFloat(cs.top) || 0) : 0;
 
-      // 标题未加 transform 时的自然视口位置。横屏 sticky 会被 nav 下的 top 卡住，
-      // 也会被直接包含块 .edu-inner 的底边推出；竖屏就是普通文档流位置。
-      var naturalTop;
-      if (portrait) {
-        naturalTop = headAbs - window.scrollY;
-      } else {
-        naturalTop = Math.max(stickyTop, headAbs - window.scrollY);
-        var stickyEndTop = innerBottomAbs - headH - window.scrollY;
-        if (stickyEndTop < naturalTop) naturalTop = stickyEndTop;
-      }
+      // sticky 的自然位置：被 CSS top 卡住，同时被直接包含块 .edu-inner 的底边推出。
+      var naturalTop = Math.max(anchorTop, headAbs - window.scrollY);
+      var stickyEndTop = innerBottomAbs - headH - window.scrollY;
+      if (stickyEndTop < naturalTop) naturalTop = stickyEndTop;
 
       // 2018 顶部顶到「固定态奖学金行底部」时的滚动位置。
       var trigger = repAbs - (anchorTop + (awardsAbs - headAbs));
@@ -578,14 +572,12 @@ document.documentElement.classList.add('js');
       var repY = 0;
       if (window.scrollY > trigger) {
         var d = window.scrollY - trigger;
-        // 释放后标题减速上移；2018 同步减速，两人之间的间距恒定。
+        // 释放后标题减速上移；左右两列同步减速，间距恒定。
         targetTop = anchorTop - d * 0.55;
         repY = d * 0.45;
-      } else if (portrait && naturalTop < anchorTop) {
-        targetTop = anchorTop;
       }
 
-      // 横屏 sticky 的标题需要负位移才能从 nav 下方往上顶，不能把 headY 夹到 0。
+      // 释放后标题需要负位移才能从固定点往上顶，不能把 headY 夹到 0。
       var headY = targetTop - naturalTop;
       head.style.transform = 'translateY(' + headY.toFixed(2) + 'px)';
       repL.style.transform = 'translateY(' + repY.toFixed(2) + 'px)';

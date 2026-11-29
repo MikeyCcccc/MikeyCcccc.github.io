@@ -576,6 +576,11 @@ a:active{opacity:.7}
     width:22px;height:22px;border-radius:50%;line-height:1;font-size:.7rem;margin-left:.15rem;
     display:flex;align-items:center;justify-content:center;padding:0}
   .rotate-tip.hidden{opacity:0;transform:translate(-50%,1rem);pointer-events:none}
+  /* 教育标题固定交给 CSS sticky：滚到固定点时不会向下跳，只是停住等下方素材顶上来。
+     舞台提到上层，让 2018 / 照片 / 优秀毕业生仍压在标题之上。 */
+  .edu{overflow:visible}
+  .edu-head{position:sticky;top:calc(var(--nav-h) + 26vh);z-index:2;background:var(--black);padding-bottom:.4rem}
+  .edu-stage{position:relative;z-index:5}
   /* 教育：竖屏下 2018 / 优秀毕业生 竖排在图片左右两侧各一列 */
   .edu-stage{
     grid-template-columns:auto minmax(0,1fr) auto;
